@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>プロンプト工房 — Prompt Workbench</title>
+<!-- iPhone ホーム画面追加用 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="プロンプト工房">
+<meta name="theme-color" content="#0B5FD1">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAEhElEQVR4nO3d0VHjMBSFYbHDG9RCS1AaLUEtFLAPmmVY4pPEiq17jvN/BRDl+rfkzSzh4en1owFL/lQvAL6IAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJx/Ofr/aV6CUYeqxdg57SP57fPkpWUI47LFreTeygm71iJ3vmzFh8WRx/uTiPe+8rtuvg9pB4rfcQpe3tQED8l7RynI64a+qoofZa9VkwcaqDmgw5ddpcRx/lRfr2/GM764qoM1/xLRhzXsJq11WKGPTy9flSv4YK1gx57Sl31KmdeYs5q53DfOQZuwcK7Nmu1F1nHMTa4ve/FMz9/wqY1k3UcA8p36fIFbMg3Dtv7aQ+eb9Y0Ds8D5UqHOVwc45hfxuYX5hh9OMYxwGTP+MlwSWvZxeF29/yy9yW3evtecUQ/apxKP1yM4jhYGV10H0ZxDDAvo4tY5CKXOEzuFR8OA7GIo/ZAmXAZQg+X+jgO+ahxKrGP+jgGVJVx4+vGBV0cR/nO6a9wRJVx3MmB8lPW4VIWxx2W0QX1kfTMsUcZJUNPSbwmDh41BswfWkEcoQfKtguIOFxmxxFaxh78+wh45jhkGZ35W5saB48am5g2xnlxGB4oDrE6Hy7Wx4r5rruVgbc5ZzKT4hgo3aqMwl+UWsTOgWKmcVhtG3MYvmXTOBweFSczfMumccDBpDgG9sw53+1nwvNbPax3Dqvrtx/bb/WYF4fzpz3nGX4Qd8Cdw/CBPNG0MVofK53D5rET87c2O47cw2VzzgdKV7BzOPRRXpt/Ga3qWOHhY8D8oQU8c3w7zH8GLt+3rlQWh8PhUiLiQOkqd4477COojFZ+rPDwcVHhiJKeOb7duHlU7T1xe159HHdyuGQdKF19HM24j9rvhyk/cy3iaAaDcOMwEJc4xkQcLhGLXGQUh+3hcovQA6UziqMdro/oMppbHO3Ovj/6lE8ZzTCOMYaX3HBJaznGYXK4zP8bHVbbRvOMo9n0MeYYZTTbOJrlsPbj+WZ94xhTvnmUL2BD1nFsfrh4/qKU57bRzONoxt9dsdVL25bRIv5cebv6jrw46Ovv7Buv2VYLruW+c1zPatBWixmWEcf5WT+/fRpejIurMlzzLxlxND1K8xGHLruLiaMtDXTViKv+kXnjsgs9Vi9gUMp8u77auI9AknaO9m/Kbt/tt+rHBmUdFkeLGu6prMWnHisDFi9M3FY/0x3Fsei0GHL5lvEJKUrkPXNgGuKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHpL/pf5Eu9984RwAAAABJRU5ErkJggg==">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAEhElEQVR4nO3d0VHjMBSFYbHDG9RCS1AaLUEtFLAPmmVY4pPEiq17jvN/BRDl+rfkzSzh4en1owFL/lQvAL6IAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJx/Ofr/aV6CUYeqxdg57SP57fPkpWUI47LFreTeygm71iJ3vmzFh8WRx/uTiPe+8rtuvg9pB4rfcQpe3tQED8l7RynI64a+qoofZa9VkwcaqDmgw5ddpcRx/lRfr2/GM764qoM1/xLRhzXsJq11WKGPTy9flSv4YK1gx57Sl31KmdeYs5q53DfOQZuwcK7Nmu1F1nHMTa4ve/FMz9/wqY1k3UcA8p36fIFbMg3Dtv7aQ+eb9Y0Ds8D5UqHOVwc45hfxuYX5hh9OMYxwGTP+MlwSWvZxeF29/yy9yW3evtecUQ/apxKP1yM4jhYGV10H0ZxDDAvo4tY5CKXOEzuFR8OA7GIo/ZAmXAZQg+X+jgO+ahxKrGP+jgGVJVx4+vGBV0cR/nO6a9wRJVx3MmB8lPW4VIWxx2W0QX1kfTMsUcZJUNPSbwmDh41BswfWkEcoQfKtguIOFxmxxFaxh78+wh45jhkGZ35W5saB48am5g2xnlxGB4oDrE6Hy7Wx4r5rruVgbc5ZzKT4hgo3aqMwl+UWsTOgWKmcVhtG3MYvmXTOBweFSczfMumccDBpDgG9sw53+1nwvNbPax3Dqvrtx/bb/WYF4fzpz3nGX4Qd8Cdw/CBPNG0MVofK53D5rET87c2O47cw2VzzgdKV7BzOPRRXpt/Ga3qWOHhY8D8oQU8c3w7zH8GLt+3rlQWh8PhUiLiQOkqd4477COojFZ+rPDwcVHhiJKeOb7duHlU7T1xe159HHdyuGQdKF19HM24j9rvhyk/cy3iaAaDcOMwEJc4xkQcLhGLXGQUh+3hcovQA6UziqMdro/oMppbHO3Ovj/6lE8ZzTCOMYaX3HBJaznGYXK4zP8bHVbbRvOMo9n0MeYYZTTbOJrlsPbj+WZ94xhTvnmUL2BD1nFsfrh4/qKU57bRzONoxt9dsdVL25bRIv5cebv6jrw46Ovv7Buv2VYLruW+c1zPatBWixmWEcf5WT+/fRpejIurMlzzLxlxND1K8xGHLruLiaMtDXTViKv+kXnjsgs9Vi9gUMp8u77auI9AknaO9m/Kbt/tt+rHBmUdFkeLGu6prMWnHisDFi9M3FY/0x3Fsei0GHL5lvEJKUrkPXNgGuKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHpL/pf5Eu9984RwAAAABJRU5ErkJggg==">
+<style>
+  :root{
+    --ground:#E7EDF3;
+    --panel:#FFFFFF;
+    --panel2:#F4F7FB;
+    --ink:#14212E;
+    --muted:#61717F;
+    --line:#D2DDE7;
+    --line2:#E4EBF2;
+    --accent:#0B5FD1;
+    --accent-ink:#083F8C;
+    --accent-soft:#E1ECFB;
+    --tag:#0B5FD1;
+    --attr:#0E7C6B;
+    --punct:#9AA9B6;
+    --sys:#B45309;
+    --ok:#127A56;
+    --warn:#B45309;
+    --radius:10px;
+    --font-ui:system-ui,-apple-system,"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+    --font-mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,"Yu Gothic",Menlo,monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;font-family:var(--font-ui);color:var(--ink);
+    background:var(--ground);
+    font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  }
+
+  /* ---- Header ---- */
+  header{
+    display:flex;align-items:center;gap:16px;
+    padding:12px 22px;background:var(--panel);
+    border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:20;
+  }
+  .brand{display:flex;align-items:baseline;gap:12px;}
+  .mark{
+    font-family:var(--font-mono);font-weight:700;letter-spacing:.02em;
+    color:var(--accent);font-size:15px;
+    border:1.5px solid var(--accent);border-radius:6px;padding:2px 8px;
+  }
+  .brand h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.01em;}
+  .brand .sub{color:var(--muted);font-size:12px;}
+  header .spacer{flex:1;}
+  .stat{
+    font-family:var(--font-mono);font-size:12px;color:var(--muted);
+    background:var(--panel2);border:1px solid var(--line2);
+    padding:4px 10px;border-radius:20px;white-space:nowrap;
+  }
+  .stat b{color:var(--ink);font-weight:600;}
+
+  /* ---- Layout ---- */
+  .wrap{
+    display:grid;grid-template-columns:minmax(420px,1fr) minmax(440px,1.05fr);
+    gap:0;height:calc(100vh - 57px);
+  }
+  .col{overflow:auto;padding:20px 22px;}
+  .left{border-right:1px solid var(--line);}
+  .right{background:linear-gradient(180deg,#F0F4F9,#EAF0F6);}
+
+  /* ---- Tabs ---- */
+  .tabs{display:flex;gap:4px;margin-bottom:18px;background:var(--panel2);
+    padding:4px;border-radius:9px;border:1px solid var(--line2);}
+  .tab{
+    flex:1;text-align:center;padding:8px 6px;border-radius:6px;
+    font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;
+    border:1px solid transparent;user-select:none;transition:.12s;
+  }
+  .tab:hover{color:var(--ink);}
+  .tab.active{background:var(--panel);color:var(--accent-ink);
+    border-color:var(--line);box-shadow:0 1px 2px rgba(20,33,46,.06);}
+
+  /* ---- Cards / fields ---- */
+  .card{background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:16px;margin-bottom:14px;}
+  .card > .lbl{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+  .lbl .n{font-family:var(--font-mono);font-size:11px;color:#fff;
+    background:var(--accent);border-radius:5px;padding:1px 6px;font-weight:700;}
+  .lbl h3{margin:0;font-size:13px;font-weight:650;letter-spacing:.01em;}
+  .lbl .hint{color:var(--muted);font-size:11.5px;font-weight:400;margin-left:auto;}
+
+  label.f{display:block;font-size:12px;color:var(--muted);margin:0 0 5px;font-weight:600;}
+  input[type=text],textarea,select{
+    width:100%;font-family:var(--font-ui);font-size:13.5px;color:var(--ink);
+    background:var(--panel2);border:1px solid var(--line);border-radius:8px;
+    padding:9px 11px;outline:none;transition:.12s;resize:vertical;
+  }
+  textarea{line-height:1.6;min-height:64px;}
+  input:focus,textarea:focus,select:focus{border-color:var(--accent);
+    background:#fff;box-shadow:0 0 0 3px var(--accent-soft);}
+  .row{display:flex;gap:10px;}
+  .row > *{flex:1;}
+  .mb0{margin-bottom:0;}
+  .small{font-size:11.5px;color:var(--muted);margin-top:6px;}
+
+  /* ---- Toggles ---- */
+  .toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .tg{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;
+    border:1px solid var(--line);border-radius:8px;cursor:pointer;
+    background:var(--panel2);transition:.12s;}
+  .tg:hover{border-color:var(--accent);}
+  .tg.on{background:var(--accent-soft);border-color:var(--accent);}
+  .tg input{margin:2px 0 0;accent-color:var(--accent);width:15px;height:15px;flex:none;}
+  .tg .t{font-size:12.5px;font-weight:600;line-height:1.3;}
+  .tg .d{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.35;}
+
+  /* ---- Radio pills ---- */
+  .pills{display:flex;flex-wrap:wrap;gap:7px;}
+  .pill{padding:8px 13px;border:1px solid var(--line);border-radius:20px;
+    font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;
+    background:var(--panel2);transition:.12s;user-select:none;}
+  .pill:hover{border-color:var(--accent);color:var(--ink);}
+  .pill.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+  /* ---- Example repeater ---- */
+  .ex{border:1px dashed var(--line);border-radius:8px;padding:10px;margin-bottom:9px;
+    background:var(--panel2);}
+  .ex .exhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+  .ex .exhead span{font-size:11.5px;color:var(--muted);font-weight:600;}
+  .btn-mini{font-size:11.5px;padding:3px 9px;border:1px solid var(--line);
+    background:#fff;border-radius:6px;cursor:pointer;color:var(--muted);font-weight:600;}
+  .btn-mini:hover{border-color:var(--accent);color:var(--accent);}
+
+  .btn{font-family:var(--font-ui);font-size:13px;font-weight:650;cursor:pointer;
+    border-radius:8px;padding:9px 15px;border:1px solid var(--accent);
+    background:var(--accent);color:#fff;transition:.12s;}
+  .btn:hover{background:var(--accent-ink);border-color:var(--accent-ink);}
+  .btn.ghost{background:#fff;color:var(--accent);}
+  .btn.ghost:hover{background:var(--accent-soft);}
+  .btn.sub{background:#fff;color:var(--muted);border-color:var(--line);}
+  .btn.sub:hover{border-color:var(--accent);color:var(--accent);}
+
+  /* ---- Right / preview ---- */
+  .preview-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+  .preview-head h3{margin:0;font-size:13px;font-weight:650;}
+  .preview-head .spacer{flex:1;}
+  .sheet{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    position:relative;
+    background-image:
+      linear-gradient(var(--line2) 1px,transparent 1px),
+      linear-gradient(90deg,var(--line2) 1px,transparent 1px);
+    background-size:24px 24px;background-position:-1px -1px;
+  }
+  .sheet::before,.sheet::after{content:"";position:absolute;width:9px;height:9px;
+    border:2px solid var(--accent);opacity:.5;}
+  .sheet::before{top:8px;left:8px;border-right:none;border-bottom:none;}
+  .sheet::after{bottom:8px;right:8px;border-left:none;border-top:none;}
+  pre.out{
+    margin:0;padding:20px 22px;font-family:var(--font-mono);font-size:12.5px;
+    line-height:1.65;white-space:pre-wrap;word-break:break-word;color:var(--ink);
+    max-height:none;
+  }
+  .tok-tag{color:var(--tag);font-weight:600;}
+  .tok-punct{color:var(--punct);}
+  .tok-attr{color:var(--attr);}
+  .tok-sys{color:var(--sys);font-weight:600;}
+  .tok-cmt{color:var(--muted);font-style:italic;}
+  .empty{color:var(--muted);padding:28px 22px;font-family:var(--font-ui);font-size:13px;}
+
+  /* ---- Checklist ---- */
+  .check{margin-top:16px;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:14px 16px;}
+  .check h4{margin:0 0 10px;font-size:12px;font-weight:650;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.06em;}
+  .ci{display:flex;gap:9px;align-items:flex-start;padding:5px 0;
+    border-top:1px solid var(--line2);font-size:12.5px;}
+  .ci:first-of-type{border-top:none;}
+  .ci .dot{width:16px;height:16px;border-radius:5px;flex:none;margin-top:1px;
+    display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;
+    background:var(--panel2);color:var(--muted);border:1px solid var(--line);}
+  .ci.done .dot{background:var(--ok);color:#fff;border-color:var(--ok);}
+  .ci .cx{line-height:1.4;}
+  .ci .cx b{font-weight:650;}
+  .ci.done .cx{color:var(--ink);}
+  .ci .cx small{display:block;color:var(--muted);font-weight:400;font-size:11px;margin-top:1px;}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;padding:10px 20px;border-radius:24px;font-size:13px;
+    font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:50;
+    box-shadow:0 8px 24px rgba(20,33,46,.25);}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* split / refine output */
+  .analysis{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 16px;margin-bottom:14px;}
+  .diag{display:flex;gap:9px;padding:7px 0;border-top:1px solid var(--line2);font-size:12.5px;align-items:flex-start;}
+  .diag:first-child{border-top:none;}
+  .diag .ic{flex:none;width:18px;height:18px;border-radius:5px;font-size:12px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;margin-top:1px;}
+  .diag.warn .ic{background:#FEF0DC;color:var(--warn);}
+  .diag.ok .ic{background:#DCF3EA;color:var(--ok);}
+  .diag code{font-family:var(--font-mono);background:var(--panel2);padding:1px 5px;
+    border-radius:4px;font-size:11.5px;color:var(--accent-ink);}
+  .turn{border-left:3px solid var(--accent);padding:4px 0 4px 12px;margin-bottom:14px;}
+  .turn .th{font-family:var(--font-mono);font-size:11.5px;color:var(--accent);font-weight:700;margin-bottom:4px;}
+
+  /* command palette */
+  .cmdsel{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;}
+  .cmdsel:empty{display:none;}
+  .cmdtag{display:inline-flex;align-items:center;gap:7px;background:var(--accent);color:#fff;
+    border-radius:16px;padding:3px 5px 3px 11px;font-size:12px;font-weight:600;font-family:var(--font-mono);}
+  .cmdtag button{background:rgba(255,255,255,.28);border:none;color:#fff;border-radius:50%;
+    width:16px;height:16px;cursor:pointer;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;}
+  .cmdtag button:hover{background:rgba(255,255,255,.5);}
+  .cmdconf{margin-top:8px;font-size:11.5px;color:var(--warn);display:flex;gap:6px;align-items:center;}
+  .cmdcat{margin-top:12px;}
+  .cmdcat h5{margin:0 0 6px;font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.05em;text-transform:uppercase;}
+  .chipwrap{display:flex;flex-wrap:wrap;}
+  .chip{display:inline-flex;flex-direction:column;gap:1px;margin:0 6px 6px 0;padding:6px 10px;
+    border:1px solid var(--line);border-radius:8px;background:var(--panel2);cursor:pointer;transition:.12s;
+    vertical-align:top;max-width:230px;}
+  .chip:hover{border-color:var(--accent);}
+  .chip.on{background:var(--accent-soft);border-color:var(--accent);}
+  .chip .cc{font-family:var(--font-mono);font-size:12px;color:var(--accent-ink);font-weight:700;}
+  .chip .cd{font-size:10.5px;color:var(--muted);line-height:1.3;}
+  .cmdempty{font-size:12px;color:var(--muted);padding:8px 2px;}
+
+  /* preset chips (background+constraints) */
+  .preset-chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:16px;padding:4px 6px 4px 12px;margin:0 6px 6px 0;font-size:12px;}
+  .preset-chip .pl{cursor:pointer;font-weight:600;color:var(--accent-ink);}
+  .preset-chip .pl:hover{text-decoration:underline;}
+  .preset-chip .px{background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;line-height:1;padding:0 2px;}
+  .preset-chip .px:hover{color:var(--sys);}
+
+  /* accordion */
+  .acc{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    margin-bottom:9px;overflow:hidden;}
+  .acchead{display:flex;align-items:center;gap:10px;padding:12px 15px;cursor:pointer;user-select:none;transition:.12s;}
+  .acchead:hover{background:var(--panel2);}
+  .acchead .n{font-family:var(--font-mono);font-size:11px;color:#fff;background:var(--accent);
+    border-radius:5px;padding:1px 6px;font-weight:700;flex:none;}
+  .acchead h3{margin:0;font-size:13px;font-weight:650;flex:1;letter-spacing:.01em;}
+  .acchead .dot{width:7px;height:7px;border-radius:50%;background:var(--line);flex:none;transition:.2s;}
+  .acchead .dot.on{background:var(--ok);box-shadow:0 0 0 3px rgba(18,122,86,.16);}
+  .acchead .chev{color:var(--muted);font-size:11px;transition:.2s;flex:none;width:12px;text-align:center;}
+  .acc.open .chev{transform:rotate(90deg);}
+  .accbody{padding:2px 15px 15px;display:none;}
+  .acc.open .accbody{display:block;}
+  .accbody .small:first-child{margin-top:0;}
+
+  .acc.handoff{border:1.5px dashed var(--sys);background:#fffaf3;margin-bottom:16px;}
+  .acc.handoff .acchead:hover{background:#fdf1e0;}
+  .flabel{display:block;font-size:11px;font-weight:650;color:var(--muted);margin:10px 0 4px;}
+  .flabel:first-of-type{margin-top:8px;}
+  .ho-step{padding:12px 0;border-bottom:1px dashed var(--line);}
+  .ho-step:last-of-type{border-bottom:none;}
+  .ho-steptitle{font-size:13px;font-weight:700;color:var(--accent-ink);margin-bottom:4px;
+    display:flex;align-items:center;gap:8px;}
+  .ho-badge{font-size:10px;font-weight:700;color:#fff;background:var(--ok);border-radius:10px;
+    padding:2px 8px;letter-spacing:.02em;}
+  .ho-alt{margin-top:6px;}
+  .ho-alttitle{font-size:12px;color:var(--muted);cursor:pointer;padding:8px 0;user-select:none;}
+  .ho-alttitle:hover{color:var(--accent-ink);}
+  .ho-altbody{margin-top:4px;}
+  .ho-altbody.hidden{display:none;}
+
+  /* subagents */
+  .subwrap{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);}
+  .sublabel{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+  .sublabel .tagx{font-family:var(--font-mono);font-size:10px;background:var(--sys);color:#fff;
+    padding:1px 6px;border-radius:5px;font-weight:700;}
+
+  /* step flow */
+  .step{display:flex;align-items:center;gap:8px;margin:16px 2px 8px;
+    font-size:12px;font-weight:700;color:var(--accent-ink);letter-spacing:.02em;}
+  .step:first-child{margin-top:0;}
+  .step .sn{font-family:var(--font-mono);background:var(--accent);color:#fff;
+    width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:800;flex:none;}
+  .step .sd{color:var(--muted);font-weight:400;font-size:11.5px;}
+  .step .rule{flex:1;height:1px;background:var(--line);}
+
+  .genbar{position:sticky;bottom:0;margin:14px -22px -20px;padding:14px 22px;
+    background:linear-gradient(180deg,rgba(231,237,243,0),var(--ground) 40%);
+    display:flex;align-items:center;gap:12px;}
+  .btn.big{flex:1;font-size:15px;font-weight:700;padding:13px;border-radius:10px;
+    box-shadow:0 4px 14px rgba(11,95,209,.28);}
+  .btn.big:disabled{background:var(--line);border-color:var(--line);color:var(--muted);
+    box-shadow:none;cursor:not-allowed;}
+  .btn.big.dirty{background:var(--sys);border-color:var(--sys);
+    box-shadow:0 4px 14px rgba(180,83,9,.28);}
+  .btn.big.dirty:hover{background:#96450a;border-color:#96450a;}
+  .btn.big.sub2{flex:0 0 auto;background:#fff;color:var(--accent);border-color:var(--accent);
+    box-shadow:none;padding:13px 16px;}
+  .btn.big.sub2:hover{background:var(--accent-soft);}
+  .autoupd{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);
+    white-space:nowrap;user-select:none;cursor:pointer;}
+  .autoupd input{accent-color:var(--accent);width:15px;height:15px;}
+
+  /* reconstruct memo */
+  #reconMemo:empty{display:none;}
+  .memo{background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);
+    border-radius:var(--radius);padding:13px 15px;margin-bottom:12px;}
+  .memo h4{margin:0 0 8px;font-size:12px;font-weight:700;color:var(--accent-ink);
+    display:flex;align-items:center;gap:8px;}
+  .memo .badge{font-family:var(--font-mono);font-size:10px;font-weight:700;color:#fff;
+    background:var(--sys);padding:2px 8px;border-radius:12px;}
+  .memo .badge.single{background:var(--ok);}
+  .memo ul{margin:0;padding-left:18px;}
+  .memo li{font-size:12px;line-height:1.5;margin:2px 0;color:var(--ink);}
+  .memo li.add::marker{content:"＋ ";color:var(--ok);}
+  .memo li.warn::marker{content:"⚠ ";color:var(--warn);}
+  .memo li.info::marker{content:"・";color:var(--muted);}
+  .memo .why{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5;}
+  .memo-toggle{margin-left:auto;font-size:11px;font-weight:600;color:var(--accent);
+    background:none;border:none;cursor:pointer;padding:2px 4px;text-decoration:underline;}
+  .memo-toggle:hover{color:var(--accent-ink);}
+  .memo-toggle.undo{color:var(--muted);}
+  .memo-toggle.undo:hover{color:var(--sys);}
+  .memo h4{display:flex;align-items:center;gap:8px;}
+
+  .noscroll{overflow:hidden;}
+  @media(max-width:900px){
+    .wrap{grid-template-columns:1fr;height:auto;}
+    .col{height:auto;}
+    .left{border-right:none;border-bottom:1px solid var(--line);}
+    .toggles{grid-template-columns:1fr;}
+  }
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="mark">&lt;/&gt;</span>
+    <h1>プロンプト工房</h1>
+    <span class="sub">Claude向けプロンプト添削・構造化ツール</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="stat" id="stat">文字数 <b>0</b> ・ 概算 <b>0</b> tok</div>
+</header>
+
+<div class="wrap">
+  <!-- ================= LEFT ================= -->
+  <div class="col left">
+
+    <!-- ---------- HANDOFF ---------- -->
+    <div class="acc handoff" data-acc="handoff">
+      <div class="acchead"><span class="n" style="background:var(--sys)">🔄</span><h3>会話の引き継ぎ（別チャットへ）</h3>
+        <span class="dot" data-dot></span><span class="chev">▸</span></div>
+      <div class="accbody">
+        <div class="small">長くなったチャットを、新しいチャットに引き継ぐための手順です。</div>
+
+        <div class="ho-step">
+          <div class="ho-steptitle">① 今のチャットにClaudeへ要約を書かせる<span class="ho-badge">おすすめ</span></div>
+          <div class="small">下のボタンで依頼文を作成 → コピー → <b>今の長いチャットの最後</b>に貼って送信。Claudeが会話全体を踏まえて正確に要約します。</div>
+          <button class="btn big" id="hoAskBtn" style="width:100%;margin-top:8px">📋 要約依頼プロンプトを作成</button>
+        </div>
+
+        <div class="ho-step">
+          <div class="ho-steptitle">② Claudeの返答を新しいチャットに貼る</div>
+          <div class="small">①の返答をコピーし、<b>新しいチャットの最初のメッセージ</b>として貼り付けてください。続けて「次にやってほしいこと」を一行足すと、そのまま続きから始められます。</div>
+        </div>
+
+        <div class="ho-alt">
+          <div class="ho-alttitle" id="hoAltToggle">▸ 自分で手書きする場合（今のチャットが使えない時など）</div>
+          <div class="ho-altbody hidden" id="hoAltBody">
+            <label class="flabel">何についての会話か（1行）</label>
+            <input type="text" id="hoTopic" placeholder="例：プロンプト工房アプリの機能追加・不具合修正">
+            <label class="flabel">これまでの経緯・決まったこと</label>
+            <textarea id="hoDone" style="min-height:90px" placeholder="これまでに決定・完了したことを書いてください。&#10;例：タブ廃止して①に統合、再構成ボタンを追加、自動反映に変更、コマンド自動選択を実装済み"></textarea>
+            <label class="flabel">今の状態（ファイル・進捗など）</label>
+            <textarea id="hoState" style="min-height:70px" placeholder="例：prompt_workbench.html（index.htmlにリネーム済み）。GitHub Pagesで公開準備中。"></textarea>
+            <label class="flabel">次にやってほしいこと</label>
+            <textarea id="hoNext" style="min-height:70px" placeholder="例：GitHub Mobileアプリでのリポジトリ作成手順の続きをサポートしてほしい"></textarea>
+            <div style="margin-top:10px">
+              <button class="btn sub" id="hoBtn" style="width:100%">手書きの内容で引き継ぎプロンプトを作成</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- BUILD MODE ---------- -->
+    <div id="m-build">
+
+      <div class="step">プロンプトを手書き<span class="rule"></span>
+        <span class="sd">まず自由に書く</span></div>
+      <div class="acc open" data-acc="task">
+        <div class="acchead"><span class="n">1</span><h3>やりたいこと（手書き）</h3>
+          <span class="dot" data-dot></span><span class="chev">▸</span></div>
+        <div class="accbody">
+          <textarea id="task" style="min-height:150px" placeholder="やってほしいことを、そのまま自由に書いてください（箇条書き・口語でOK）。&#10;&#10;例：リハビリ課38名分の勤務表について、土日祝の当番回数が年度累計で均等か点検して、偏ってる職員を挙げてほしい。個人名はイニシャルで。"></textarea>
+          <div class="small">曖昧語（「いい感じに」「適切に」等）は自動検出し、右のチェックに反映します。</div>
+        </div>
+      </div>
+
+      <div class="step">整える<span class="rule"></span>
+        <span class="sd">必要なものだけ／全部任意</span></div>
+
+      <div class="acc" data-acc="role">
+        <div class="acchead"><span class="n">2</span><h3>ロール・サブエージェント</h3>
+          <span class="dot" data-dot></span><span class="chev">▸</span></div>
+        <div class="accbody">
+          <div class="small">Claudeに専門家の視点を与えます。</div>
+          <div class="pills" id="rolePills" style="margin-top:8px"></div>
+          <div style="margin-top:10px" id="roleCustomWrap" class="hidden">
+            <input type="text" id="roleCustom" placeholder="例：診療報酬に精通した医療事務のエキスパート">
+          </div>
+          <div style="margin-top:10px">
+            <input type="text" id="roleDetail" placeholder="補足（任意）：〜の観点を重視／〜年の経験 など">
+          </div>
+          <div class="subwrap">
+            <div class="sublabel"><span class="tagx">SUB</span>サブエージェント（複数選択・任意）</div>
+            <div class="pills" id="subPills"></div>
+            <div class="row" style="margin-top:10px">
+              <div>
+                <label class="f">連携方式</label>
+                <select id="subMode"></select>
+              </div>
+              <div>
+                <label class="f">その他（カンマ区切り）</label>
+                <input type="text" id="subCustom" placeholder="例：栄養士, 医事課長">
+              </div>
+            </div>
+            <div class="small">選ぶと「各専門役の視点で検討→統合」する指示が &lt;subagents&gt; として追加されます。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="acc" data-acc="options">
+        <div class="acchead"><span class="n">3</span><h3>構造化オプション</h3>
+          <span class="dot" data-dot></span><span class="chev">▸</span></div>
+        <div class="accbody">
+          <div class="toggles" id="toggles"></div>
+        </div>
+      </div>
+
+      <div class="acc" data-acc="cmd">
+        <div class="acchead"><span class="n">4</span><h3>コマンド（短縮指示40）</h3>
+          <span class="dot" data-dot></span><span class="chev">▸</span></div>
+        <div class="accbody">
+          <input type="text" id="cmdSearch" placeholder="検索（例：要約 / brief / 比較 / セキュリティ）">
+          <div id="cmdSelected" class="cmdsel"></div>
+          <div id="cmdConflict"></div>
+          <div id="cmdGrid"></div>
+          <div class="small">※40個は公式コマンドではなく「短縮指示」。選ぶと具体的な指示文が &lt;instructions&gt; に追加されます。</div>
+        </div>
+      </div>
+
+      <div class="acc" data-acc="output">
+        <div class="acchead"><span class="n">5</span><h3>出力形式</h3>
+          <span class="dot" data-dot></span><span class="chev">▸</span></div>
+        <div class="accbody">
+          <div class="pills" id="outPills"></div>
+          <div class="row" style="margin-top:12px">
+            <div>
+              <label class="f">出力言語</label>
+              <select id="lang">
+                <option value="">指定なし</option>
+                <option value="日本語" selected>日本語</option>
+                <option value="英語">英語</option>
+                <option value="やさしい日本語">やさしい日本語</option>
+              </select>
+            </div>
+            <div>
+              <label class="f">トーン／読者</label>
+              <input type="text" id="tone" placeholder="例：職員向け・簡潔に">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">詳細を足す<span class="rule"></span>
+        <span class="sd">任意</span></div>
+
+      <div class="acc" data-acc="context">
+        <div class="acchead"><span class="n">6</span><h3>背景・前提コンテキスト</h3>
+          <span class="dot" data-dot></span><span class="chev">▸</span></div>
+        <div class="accbody">
+          <textarea id="context" placeholder="Claudeが前提として知っておくべき情報・データ・制約の背景など。&#10;長文資料もここへ（推奨：資料は冒頭・指示は末尾）"></textarea>
+        </div>
+      </div>
+
+      <div class="acc" data-acc="constraints">
+        <div class="acchead"><span class="n">7</span><h3>制約条件</h3>
+          <span class="dot" data-dot></span><span class="chev">▸</span></div>
+        <div class="accbody">
+          <textarea id="constraints" placeholder="1行につき1つ。例：&#10;個人名は伏せてイニシャルで&#10;根拠となる数値を必ず併記&#10;推測が入る場合は明示する"></textarea>
+        </div>
+      </div>
+
+      <div class="acc" data-acc="preset">
+        <div class="acchead"><span class="n">8</span><h3>定型（背景・制約）の保存</h3>
+          <span class="dot" data-dot></span><span class="chev">▸</span></div>
+        <div class="accbody">
+          <div class="small">いまの「背景」と「制約条件」をセットで保存し、次回ワンクリックで呼び出せます（このPCのブラウザに保存）。</div>
+          <div class="row" style="margin-top:8px">
+            <input type="text" id="presetName" placeholder="名前（例：院内標準）">
+            <button class="btn sub" id="presetSave" style="flex:0 0 auto">💾 保存</button>
+          </div>
+          <div id="presetList" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <div class="acc" data-acc="examples" id="exCard">
+        <div class="acchead"><span class="n">9</span><h3>具体例（Few-shot）</h3>
+          <span class="dot" data-dot></span><span class="chev">▸</span></div>
+        <div class="accbody">
+          <div id="exList"></div>
+          <button class="btn-mini" id="addEx">＋ 例を追加</button>
+        </div>
+      </div>
+
+      <div class="acc" data-acc="success">
+        <div class="acchead"><span class="n">10</span><h3>完了条件・成功基準</h3>
+          <span class="dot" data-dot></span><span class="chev">▸</span></div>
+        <div class="accbody">
+          <textarea id="success" placeholder="「done」の定義。例：偏りのある職員が漏れなく列挙され、各人の累計回数と全体平均との差が示されていること"></textarea>
+        </div>
+      </div>
+
+      <div class="genbar">
+        <button class="btn big" id="genBtn">▶ プロンプトを作成する</button>
+        <button class="btn big sub2" id="reconBtn" title="達成度をもとに不足を補正し、複雑なら自動で分割">⟳ 再構成</button>
+        <label class="autoupd"><input type="checkbox" id="autoUpd" checked>自動で反映</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= RIGHT ================= -->
+  <div class="col right">
+    <div class="preview-head">
+      <h3 id="pvTitle">生成プロンプト</h3>
+      <div class="spacer"></div>
+      <button class="btn ghost" id="copyBtn">コピー</button>
+      <button class="btn sub" id="resetBtn">リセット</button>
+    </div>
+    <div id="reconMemo"></div>
+    <div class="sheet">
+      <pre class="out" id="out"></pre>
+    </div>
+    <div class="check" id="checkWrap">
+      <h4>ベストプラクティス達成度</h4>
+      <div id="checkList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">コピーしました</div>
+
+<script>
+"use strict";
+/* ===================== state ===================== */
+const S = {
+  mode:"build",
+  role:"", roleCustom:"", roleDetail:"",
+  task:"", context:"", constraints:"", success:"",
+  lang:"日本語", tone:"",
+  out:"none",
+  subagents:[], subMode:"seq", subCustom:"",
+  genOnce:false, autoUpdate:true, dirty:false, splitActive:false,
+  toggles:{xml:true, cot:false, fewshot:false, clarify:true, actionize:true, longctx:false, ask:false, noguess:false},
+  examples:[],
+  commands:[]
+};
+
+/* ===================== presets ===================== */
+const ROLES = [
+  {id:"", label:"なし"},
+  {id:"pt",         label:"理学療法士",     detail:"神経・運動器領域に精通した理学療法士"},
+  {id:"analyst",    label:"データアナリスト", detail:"医療データの集計・可視化に長けたデータアナリスト"},
+  {id:"editor",     label:"編集者",         detail:"院内向け資料を分かりやすくまとめる編集者"},
+  {id:"engineer",   label:"エンジニア",     detail:"HTML/JavaScriptに精通したソフトウェアエンジニア"},
+  {id:"manager",    label:"管理者",         detail:"部門運営・人員配置・体制づくりを担う管理職"},
+  {id:"bizmanager", label:"事業管理者",     detail:"採算・費用対効果・全体戦略を見る事業責任者"},
+  {id:"expert",     label:"分野の専門家",   detail:"与えられたテーマの専門家として、専門的な深さで回答する"},
+  {id:"custom",     label:"＋ 自由入力"}
+];
+
+const OUTS = [
+  {id:"none", label:"指定なし"},
+  {id:"md", label:"Markdown表"},
+  {id:"xlsx", label:"Excel (.xlsx)"},
+  {id:"pptx", label:"PowerPoint (.pptx)"},
+  {id:"docx", label:"Word (.docx)"},
+  {id:"json", label:"JSON"}
+];
+
+const OUT_TEXT = {
+  none:"",
+  md:"結果はMarkdownの表形式で出力してください。各列の見出しを明確にし、行ごとに1件を対応させてください。",
+  xlsx:"結果をExcelファイル（.xlsx）として作成してください。1行目を見出しとし、集計や数値は計算式ではなく確定値で記載してください。完成したファイルはダウンロードできる形で提示してください。",
+  pptx:"結果をPowerPointのスライド（.pptx）として作成してください。1トピック1スライドを基本とし、要点は箇条書き、冒頭に要約スライドを付けてください。",
+  docx:"結果をWord文書（.docx）として作成してください。見出し・段落構成を整え、院内配布に耐える体裁にしてください。",
+  json:"結果は妥当なJSONのみを出力してください。前置き・後書き・コードフェンスは付けず、指定したスキーマに厳密に従ってください。"
+};
+
+const TOGGLE_DEFS = [
+  {id:"xml", t:"XMLタグで構造化", d:"依頼を<task><context>等のタグで囲み、境界を明確化"},
+  {id:"clarify", t:"明確・具体的な指示に補強", d:"曖昧語を検出し、具体化を促す注記を追加"},
+  {id:"cot", t:"段階的に思考させる", d:"<thinking>で考えてから回答（Chain of Thought）"},
+  {id:"fewshot", t:"具体例を提示（Few-shot）", d:"入出力例を<examples>として同梱"},
+  {id:"actionize", t:"行動を明示", d:"「提案」ではなく「実行・作成」と明確に指示"},
+  {id:"longctx", t:"長文コンテキスト最適化", d:"資料は冒頭・指示は末尾に配置（精度向上）"},
+  {id:"ask", t:"わからなければ質問", d:"曖昧・不足・矛盾があれば回答前に確認質問させる"},
+  {id:"noguess", t:"推測しない", d:"根拠がなければ推測せず「不明」と述べさせる"}
+];
+
+const CMD_CATS=[
+  {k:"explain", label:"説明・要約"},
+  {k:"analyze", label:"分析・検証"},
+  {k:"improve", label:"強化・校正"},
+  {k:"plan",    label:"計画・戦略"},
+  {k:"create",  label:"発想・提案"},
+  {k:"comm",    label:"文章・翻訳"},
+  {k:"sns",     label:"SNS・制作"},
+  {k:"career",  label:"キャリア"}
+];
+const COMMANDS=[
+  {cmd:"/explainlikeim5", cat:"explain", d:"やさしく説明", instr:"5歳の子どもでも理解できるよう、専門用語を避けてやさしく説明してください。"},
+  {cmd:"/simplify",       cat:"explain", d:"かみ砕く",     instr:"難しい内容をかみ砕いて分かりやすく説明してください。"},
+  {cmd:"/teacher",        cat:"explain", d:"順を追って教える", instr:"先生のように、順を追って丁寧に段階的に教えてください。"},
+  {cmd:"/summary",        cat:"explain", d:"要約",         instr:"重要ポイントを押さえて簡潔に要約してください。"},
+  {cmd:"/brief",          cat:"explain", d:"短く要点だけ",  instr:"前置きを省き、できるだけ短く要点のみで回答してください。"},
+
+  {cmd:"/compare",        cat:"analyze", d:"比較",         instr:"複数の選択肢を表などで並べ、違いが分かるように比較してください。"},
+  {cmd:"/critique",       cat:"analyze", d:"弱点を指摘",   instr:"弱点や改善点を見つけ、具体的に指摘してください。"},
+  {cmd:"/scout",          cat:"analyze", d:"抜け漏れ洗い出し", instr:"リスク・見落とし・抜け漏れを洗い出して列挙してください。"},
+  {cmd:"/devil",          cat:"analyze", d:"反対の立場",   instr:"あえて反対の立場から、懸念点や反論を挙げてください。"},
+  {cmd:"/debate",         cat:"analyze", d:"賛否両論",     instr:"賛成と反対の両方の視点から整理して示してください。"},
+  {cmd:"/analyst",        cat:"analyze", d:"論理的に分析", instr:"データや状況を整理し、論理的に分析してください。"},
+  {cmd:"/debug",          cat:"analyze", d:"原因特定",     instr:"問題の原因やミスになっている箇所を特定してください。"},
+  {cmd:"/review",         cat:"analyze", d:"レビュー",     instr:"内容やコードを確認し、改善点を挙げてください。"},
+  {cmd:"/security",       cat:"analyze", d:"リスク確認",   instr:"安全性・リスクの観点から問題点を確認してください。"},
+  {cmd:"/research",       cat:"analyze", d:"深掘り整理",   instr:"テーマについて深掘りし、体系的に整理してまとめてください。"},
+
+  {cmd:"/10x",            cat:"improve", d:"大幅レベルUP", instr:"元の文章や案を大幅にレベルアップさせて再構成してください。"},
+  {cmd:"/optimize",       cat:"improve", d:"最適化",       instr:"効率や成果が高まるように内容を最適化してください。"},
+  {cmd:"/rewrite",        cat:"improve", d:"書き換え",     instr:"内容を保ったまま、より読みやすく書き換えてください。"},
+  {cmd:"/ghost",          cat:"improve", d:"AIっぽさ除去", instr:"AIらしさを抑え、自然で人間味のある文章に整えてください。"},
+  {cmd:"/proofread",      cat:"improve", d:"校正",         instr:"誤字や不自然な表現を見つけて整えてください。"},
+  {cmd:"/godmode",        cat:"improve", d:"網羅的に詳しく", instr:"できるだけ詳しく網羅的に回答してください。"},
+
+  {cmd:"/roadmap",        cat:"plan",    d:"手順を設計",   instr:"目標達成までの学習手順や流れをロードマップとして設計してください。"},
+  {cmd:"/plan",           cat:"plan",    d:"行動計画",     instr:"具体的に何をするか、実行可能な行動計画に落とし込んでください。"},
+  {cmd:"/pm",             cat:"plan",    d:"優先順位整理", instr:"企画や機能の優先順位を整理して検討してください。"},
+  {cmd:"/coach",          cat:"plan",    d:"伸ばし方",     instr:"目標達成に向けて、改善点と伸ばし方を示してください。"},
+  {cmd:"/mentor",         cat:"plan",    d:"実践的助言",   instr:"経験者の立場から、実践的な助言をしてください。"},
+  {cmd:"/startup",        cat:"plan",    d:"事業視点",     instr:"新しい事業を立ち上げる視点でアイデアを出してください。"},
+  {cmd:"/checklist",      cat:"plan",    d:"抜けなく一覧", instr:"やるべきことを抜け漏れなく一覧に整理してください。"},
+
+  {cmd:"/pitch",          cat:"create",  d:"提案文",       instr:"短く要点が伝わる提案文・売り込み文を作成してください。"},
+  {cmd:"/brainstorm",     cat:"create",  d:"一気に発想",   instr:"様々な角度からアイデアを一気に出してください。"},
+  {cmd:"/ideas",          cat:"create",  d:"新しい切り口", instr:"テーマに合う新しい案や切り口を提案してください。"},
+
+  {cmd:"/email",          cat:"comm",    d:"メール作成",   instr:"相手や目的に合ったメール文章を作成してください。"},
+  {cmd:"/translate",      cat:"comm",    d:"翻訳",         instr:"意味やニュアンスを保ちながら翻訳してください。"},
+  {cmd:"/template",       cat:"comm",    d:"雛形作成",     instr:"何度も使い回せるテンプレートとして作成してください。"},
+
+  {cmd:"/caption",        cat:"sns",     d:"キャプション", instr:"SNS投稿に合ったキャプション文を作成してください。"},
+  {cmd:"/hook",           cat:"sns",     d:"掴みの書き出し", instr:"最初に目を引く書き出しや見出しを作成してください。"},
+  {cmd:"/reel",           cat:"sns",     d:"ショート台本", instr:"SNSのショート動画向けの台本を作成してください。"},
+  {cmd:"/carousel",       cat:"sns",     d:"複数枚投稿",   instr:"SNSの複数枚投稿（カルーセル）の内容を作成してください。"},
+
+  {cmd:"/interview",      cat:"career",  d:"面接質問",     instr:"目的や職種に合った面接質問を作成してください。"},
+  {cmd:"/resume",         cat:"career",  d:"職務経歴書",   instr:"履歴書や職務経歴書をより魅力的に改善してください。"}
+];
+const CMD_CONFLICTS=[["/brief","/godmode"],["/brief","/research"]];
+
+const SUBAGENTS=[
+  {id:"critic",     label:"批評家",    instr:"弱点・反論・見落としを厳しく指摘する"},
+  {id:"verifier",   label:"検証者",    instr:"数値・事実・論理の正しさを検算・確認する"},
+  {id:"editor",     label:"編集者",    instr:"表現・構成・読みやすさを整える"},
+  {id:"researcher", label:"調査役",    instr:"必要な情報を深掘りし、根拠を整理する"},
+  {id:"domain",     label:"専門家",    instr:"この分野特有の観点・実務知識から検討する"},
+  {id:"field",      label:"現場代表",  instr:"実際に使う人・現場の視点で妥当性を確認する"},
+  {id:"manager",    label:"管理者",    instr:"運用・体制・人員の観点で、現場が無理なく回るかを確認する"},
+  {id:"bizmanager", label:"事業管理者",instr:"採算・費用対効果・優先度の観点で評価する"},
+  {id:"redteam",    label:"リスク管理",instr:"リスク・抜け穴・失敗しうる点を洗い出す"}
+];
+const SUB_MODES=[
+  {id:"seq",      label:"順にレビュー→統合", instr:"各サブエージェントの視点で順にレビューし、最後に統括役として全ての指摘を統合した最終回答を出力してください。"},
+  {id:"parallel", label:"並行→統合",         instr:"各サブエージェントが独立に意見を出したうえで、それらを突き合わせ、統合した最終回答を出力してください。"},
+  {id:"annotate", label:"視点を併記",        instr:"各サブエージェントの視点をそれぞれ明示したうえで、最後に総合的な結論をまとめてください。"}
+];
+
+/* ===================== build UI ===================== */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+function buildRolePills(){
+  const box=$("#rolePills"); box.innerHTML="";
+  ROLES.forEach(r=>{
+    const el=document.createElement("div");
+    el.className="pill"+(S.role===r.id?" on":"");
+    el.textContent=r.label; el.dataset.id=r.id;
+    el.onclick=()=>{
+      S.role=r.id;
+      $("#roleCustomWrap").classList.toggle("hidden", r.id!=="custom");
+      const preset=ROLES.find(x=>x.id===r.id);
+      if(preset && preset.detail && r.id!=="custom" && r.id!==""){
+        if(!$("#roleDetail").value) $("#roleDetail").value="";
+      }
+      buildRolePills(); render();
+    };
+    box.appendChild(el);
+  });
+}
+function buildOutPills(){
+  const box=$("#outPills"); box.innerHTML="";
+  OUTS.forEach(o=>{
+    const el=document.createElement("div");
+    el.className="pill"+(S.out===o.id?" on":"");
+    el.textContent=o.label; el.onclick=()=>{S.out=o.id;buildOutPills();render();};
+    box.appendChild(el);
+  });
+}
+function buildToggles(){
+  const box=$("#toggles"); box.innerHTML="";
+  TOGGLE_DEFS.forEach(d=>{
+    const el=document.createElement("label");
+    el.className="tg"+(S.toggles[d.id]?" on":"");
+    el.innerHTML=`<input type="checkbox" ${S.toggles[d.id]?"checked":""}>
+      <div><div class="t">${d.t}</div><div class="d">${d.d}</div></div>`;
+    el.querySelector("input").onchange=e=>{
+      S.toggles[d.id]=e.target.checked;
+      el.classList.toggle("on",e.target.checked);
+      if(d.id==="fewshot") $("#exCard").style.opacity=e.target.checked?"1":".55";
+      render();
+    };
+    box.appendChild(el);
+  });
+  $("#exCard").style.opacity=S.toggles.fewshot?"1":".55";
+}
+
+/* examples repeater */
+function renderExamples(){
+  const box=$("#exList"); box.innerHTML="";
+  S.examples.forEach((ex,i)=>{
+    const el=document.createElement("div"); el.className="ex";
+    el.innerHTML=`<div class="exhead"><span>例 ${i+1}</span>
+      <button class="btn-mini" data-del="${i}">削除</button></div>
+      <label class="f">入力</label>
+      <textarea data-k="in" data-i="${i}" style="min-height:44px">${esc(ex.in)}</textarea>
+      <label class="f" style="margin-top:6px">理想の出力</label>
+      <textarea data-k="out" data-i="${i}" style="min-height:44px">${esc(ex.out)}</textarea>`;
+    box.appendChild(el);
+  });
+  box.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+    S.examples.splice(+b.dataset.del,1);renderExamples();render();});
+  box.querySelectorAll("textarea[data-k]").forEach(t=>t.oninput=()=>{
+    S.examples[+t.dataset.i][t.dataset.k]=t.value;render();});
+}
+$("#addEx").onclick=()=>{S.examples.push({in:"",out:""});
+  if(!S.toggles.fewshot){S.toggles.fewshot=true;buildToggles();}
+  renderExamples();render();};
+
+/* command palette */
+function buildCommands(filter){
+  const grid=$("#cmdGrid"); grid.innerHTML="";
+  const q=(filter||"").trim().toLowerCase().replace(/^\//,"");
+  let shown=0;
+  CMD_CATS.forEach(cat=>{
+    const items=COMMANDS.filter(c=>c.cat===cat.k).filter(c=>{
+      if(!q) return true;
+      return c.cmd.toLowerCase().includes(q) || c.d.includes(q) || c.instr.includes(q);
+    });
+    if(!items.length) return;
+    shown+=items.length;
+    const wrap=document.createElement("div"); wrap.className="cmdcat";
+    wrap.innerHTML=`<h5>${cat.label}</h5>`;
+    const cw=document.createElement("div"); cw.className="chipwrap";
+    items.forEach(c=>{
+      const on=S.commands.includes(c.cmd);
+      const chip=document.createElement("div");
+      chip.className="chip"+(on?" on":"");
+      chip.innerHTML=`<span class="cc">${c.cmd}</span><span class="cd">${c.d}</span>`;
+      chip.onclick=()=>toggleCmd(c.cmd);
+      cw.appendChild(chip);
+    });
+    wrap.appendChild(cw); grid.appendChild(wrap);
+  });
+  if(!shown) grid.innerHTML=`<div class="cmdempty">該当するコマンドがありません。</div>`;
+}
+function toggleCmd(cmd){
+  const i=S.commands.indexOf(cmd);
+  if(i>=0) S.commands.splice(i,1); else S.commands.push(cmd);
+  renderCmdSelected(); buildCommands($("#cmdSearch").value); render();
+}
+function renderCmdSelected(){
+  const box=$("#cmdSelected"); box.innerHTML="";
+  S.commands.forEach(cmd=>{
+    const tag=document.createElement("span"); tag.className="cmdtag";
+    tag.innerHTML=`${cmd}<button title="解除">×</button>`;
+    tag.querySelector("button").onclick=()=>toggleCmd(cmd);
+    box.appendChild(tag);
+  });
+  // conflict hint
+  const cw=$("#cmdConflict"); cw.innerHTML="";
+  CMD_CONFLICTS.forEach(pair=>{
+    if(pair.every(p=>S.commands.includes(p))){
+      const d=document.createElement("div"); d.className="cmdconf";
+      d.textContent="⚠ "+pair.join(" と ")+" は方向性が逆です（短く⇔詳しく）。どちらかを推奨。";
+      cw.appendChild(d);
+    }
+  });
+}
+$("#cmdSearch").oninput=e=>buildCommands(e.target.value);
+
+/* presets: background + constraints (localStorage) */
+const PRESET_KEY="pw_ctx_presets";
+function loadPresets(){
+  try{ return JSON.parse(localStorage.getItem(PRESET_KEY))||[]; }catch(e){ return []; }
+}
+function savePresets(arr){
+  try{ localStorage.setItem(PRESET_KEY, JSON.stringify(arr)); }catch(e){ /* preview等では保存不可 */ }
+}
+function renderPresetList(){
+  const box=$("#presetList"); if(!box) return;
+  const arr=loadPresets();
+  box.innerHTML="";
+  if(!arr.length){ box.innerHTML='<span class="cmdempty">保存された定型はありません。</span>'; return; }
+  arr.forEach((p,i)=>{
+    const el=document.createElement("span"); el.className="preset-chip";
+    el.innerHTML=`<span class="pl">${esc(p.name)}</span><button class="px" title="削除">×</button>`;
+    el.querySelector(".pl").onclick=()=>loadPreset(p);
+    el.querySelector(".px").onclick=(ev)=>{ ev.stopPropagation();
+      const a=loadPresets(); a.splice(i,1); savePresets(a); renderPresetList(); toast("削除しました"); };
+    box.appendChild(el);
+  });
+}
+function loadPreset(p){
+  S.context=p.context||""; S.constraints=p.constraints||"";
+  $("#context").value=S.context; $("#constraints").value=S.constraints;
+  updateAccStatus(); render(); toast("「"+p.name+"」を呼び出しました");
+}
+$("#presetSave").onclick=()=>{
+  const name=$("#presetName").value.trim();
+  if(!name){ toast("名前を入力してください"); return; }
+  if(!S.context.trim() && !S.constraints.trim()){ toast("背景か制約を入力してください"); return; }
+  const arr=loadPresets();
+  const idx=arr.findIndex(x=>x.name===name);
+  const item={name, context:S.context, constraints:S.constraints};
+  if(idx>=0) arr[idx]=item; else arr.push(item);
+  savePresets(arr); $("#presetName").value=""; renderPresetList(); updateAccStatus();
+  toast("保存しました");
+};
+
+/* subagents */
+function buildSubPills(){
+  const box=$("#subPills"); box.innerHTML="";
+  SUBAGENTS.forEach(a=>{
+    const on=S.subagents.includes(a.id);
+    const el=document.createElement("div");
+    el.className="pill"+(on?" on":"");
+    el.textContent=a.label; el.title=a.instr;
+    el.onclick=()=>{
+      const i=S.subagents.indexOf(a.id);
+      if(i>=0) S.subagents.splice(i,1); else S.subagents.push(a.id);
+      buildSubPills(); render();
+    };
+    box.appendChild(el);
+  });
+}
+function buildSubMode(){
+  const sel=$("#subMode"); sel.innerHTML="";
+  SUB_MODES.forEach(m=>{
+    const o=document.createElement("option");
+    o.value=m.id; o.textContent=m.label; if(m.id===S.subMode)o.selected=true;
+    sel.appendChild(o);
+  });
+  sel.onchange=e=>{S.subMode=e.target.value;render();};
+}
+$("#subCustom").oninput=e=>{S.subCustom=e.target.value;render();};
+
+/* ===================== binding ===================== */
+["task","context","constraints","success","roleCustom","roleDetail","tone"].forEach(id=>{
+  const el=$("#"+id); if(el) el.oninput=()=>{S[id]=el.value;render();};
+});
+$("#lang").onchange=e=>{S.lang=e.target.value;render();};
+
+/* ===================== tabs ===================== */
+/* tabs removed: single builder mode only */
+S.mode="build";
+
+/* ===================== helpers ===================== */
+function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+const VAGUE=["いい感じ","適当","適切に","よしなに","うまく","ちゃんと","なるべく","できれば","など色々","いろいろ","それなり"];
+
+function roleLine(){
+  if(S.role==="") return "";
+  if(S.role==="custom") return S.roleCustom.trim();
+  const preset=ROLES.find(x=>x.id===S.role);
+  return preset ? preset.detail : S.role;
+}
+
+/* ===================== BUILD assembler ===================== */
+function assembleBuild(){
+  const useXml=S.toggles.xml;
+  const parts=[];
+  const wrap=(tag,content)=> useXml
+      ? `<${tag}>\n${content}\n</${tag}>`
+      : content;
+
+  // 1. role / system line
+  const rl=roleLine();
+  if(rl){
+    let sys="あなたは"+rl+"です。";
+    if(S.roleDetail.trim()) sys+=" "+S.roleDetail.trim();
+    parts.push("__SYS__"+sys);
+  }
+
+  // 2. long context ordering: context first if longctx on
+  const ctx=S.context.trim();
+  const putContextFirst = S.toggles.longctx && ctx;
+  if(putContextFirst) parts.push(wrap("context", ctx));
+
+  // 3. task
+  let task=S.task.trim();
+  if(task){
+    if(S.toggles.actionize){
+      task=task
+        .replace(/してくれ(ますか|る)?[。\?？]?$/,"してください。")
+        .replace(/できますか[。\?？]?$/,"してください。");
+    }
+    parts.push(wrap("task", task || "（タスク未入力）"));
+  }
+
+  // 3.5 commands + clarify -> instructions
+  {
+    const lines=[];
+    S.commands.forEach(id=>{
+      const c=COMMANDS.find(x=>x.cmd===id);
+      if(c) lines.push("- "+c.instr);
+    });
+    const vagueHits=VAGUE.filter(v=>S.task.includes(v));
+    if(S.toggles.clarify && vagueHits.length){
+      lines.push("- 次の曖昧な表現は具体的な基準に置き換えて解釈してください：「"
+        +vagueHits.join("」「")+"」。判断に迷う場合は前提を明示してから回答してください。");
+    }
+    if(S.toggles.ask){
+      lines.push("- 依頼に曖昧さ・不足・矛盾があれば、回答を始める前に確認の質問をしてください。");
+    }
+    if(S.toggles.noguess){
+      lines.push("- 裏付けのない事項は推測せず「不明」と述べてください。やむを得ず推測する場合は、必ず推測だと明示してください。");
+    }
+    if(lines.length) parts.push(wrap("instructions", lines.join("\n")));
+  }
+
+  // 3.6 subagents
+  if(S.subagents.length || S.subCustom.trim()){
+    const items=S.subagents.map(id=>{
+      const a=SUBAGENTS.find(x=>x.id===id);
+      return a ? `- ${a.label}：${a.instr}` : null;
+    }).filter(Boolean);
+    S.subCustom.split(/[,、\n]/).map(s=>s.trim()).filter(Boolean)
+      .forEach(c=>items.push(`- ${c}`));
+    if(items.length){
+      const mode=SUB_MODES.find(m=>m.id===S.subMode)||SUB_MODES[0];
+      const body="以下の専門サブエージェントの視点で検討してください。\n"
+        +items.join("\n")+"\n\n"+mode.instr;
+      parts.push(wrap("subagents", body));
+    }
+  }
+
+  // 4. context after task (normal ordering)
+  if(!putContextFirst && ctx) parts.push(wrap("context", ctx));
+
+  // 5. constraints
+  const cons=S.constraints.split(/\n/).map(x=>x.trim()).filter(Boolean);
+  if(cons.length){
+    parts.push(wrap("constraints", cons.map(c=>"- "+c).join("\n")));
+  }
+
+  // 6. examples
+  if(S.toggles.fewshot){
+    const exs=S.examples.filter(e=>e.in.trim()||e.out.trim());
+    if(exs.length){
+      const body=exs.map(e=>
+        `<example>\n入力: ${e.in.trim()}\n出力: ${e.out.trim()}\n</example>`
+      ).join("\n");
+      parts.push(useXml ? `<examples>\n${body}\n</examples>` :
+        exs.map((e,i)=>`【例${i+1}】入力: ${e.in.trim()} / 出力: ${e.out.trim()}`).join("\n"));
+    }
+  }
+
+  // 7. output format
+  const outTxt=OUT_TEXT[S.out];
+  const fmtBits=[];
+  if(outTxt) fmtBits.push(outTxt);
+  if(S.lang) fmtBits.push("回答は"+S.lang+"で記述してください。");
+  if(S.tone.trim()) fmtBits.push("トーン・読者：" + S.tone.trim());
+  if(fmtBits.length) parts.push(wrap("output_format", fmtBits.join("\n")));
+
+  // 8. success criteria
+  if(S.success.trim()) parts.push(wrap("success_criteria", S.success.trim()));
+
+  // 9. chain of thought (placed at end per best practice)
+  if(S.toggles.cot){
+    parts.push("__CMT__まず<thinking>タグの中で手順を分解し段階的に検討してから、その後で最終的な回答を出力してください。");
+  }
+
+  return parts.join("\n\n");
+}
+
+/* ===================== SPLIT (chain) ===================== */
+function splitTask(raw){
+  raw=(raw||"").trim();
+  if(!raw) return [];
+  let text=raw
+    .replace(/[①②③④⑤⑥⑦⑧⑨⑩]/g,m=>"\n"+"①②③④⑤⑥⑦⑧⑨⑩".indexOf(m)+1+". ")
+    .replace(/(まず|最初に|次に|その後|続いて|それから|さらに|最後に|加えて)/g,"\n$1");
+  let chunks=text.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  if(chunks.length<=1){
+    chunks=raw.split(/[。\n]/).map(s=>s.trim()).filter(Boolean);
+  }
+  const steps=[];
+  chunks.forEach(c=>{
+    c=c.replace(/^(まず|最初に|次に|その後|続いて|それから|さらに|最後に|加えて|\d+[.\)]|[・-])\s*/,"").trim();
+    if(c.length>=4) steps.push(c);
+    else if(steps.length) steps[steps.length-1]+=" "+c;
+  });
+  return steps.length?steps:[raw];
+}
+
+/* keyword-based role suggestion */
+const ROLE_HINTS=[
+  {re:/算定|診療報酬|レセプト|請求|査定|加算/,       role:"診療報酬・算定ルールに精通した専門家"},
+  {re:/勤務表|シフト|当番|夜勤|振替|公休/,           role:"勤務シフト管理に精通した管理者"},
+  {re:/コード|HTML|JavaScript|バグ|関数|Supabase|SQL|プログラム/, role:"HTML/JavaScriptに精通したソフトウェアエンジニア"},
+  {re:/リハビリ|理学療法|作業療法|言語聴覚|FIM|ADL|評価料/, role:"リハビリテーション領域に精通した理学療法士"},
+  {re:/集計|分析|データ|統計|可視化|グラフ|傾向/,     role:"医療データの集計・可視化に長けたデータアナリスト"},
+  {re:/文書|資料|報告|議事録|説明|マニュアル|スライド/, role:"院内向け資料を分かりやすくまとめる編集者"}
+];
+function suggestRole(task){
+  const t=task||"";
+  for(const h of ROLE_HINTS){ if(h.re.test(t)) return h.role; }
+  return "";
+}
+
+/* keyword-based command suggestion */
+const COMMAND_HINTS=[
+  {cmd:"/debug",      re:/不具合|バグ|エラー|動かない|落ちる|原因|直らない|例外|フリーズ/},
+  {cmd:"/review",     re:/レビュー|確認して|チェックして|点検|コードを見|見直し/},
+  {cmd:"/optimize",   re:/最適化|効率|パフォーマンス|高速|軽く|遅い/},
+  {cmd:"/rewrite",    re:/書き換え|リライト|言い回し|文章.{0,4}直/},
+  {cmd:"/summary",    re:/要約|まとめて|要点|サマリ/},
+  {cmd:"/simplify",   re:/わかりやすく|噛み砕|かみ砕|簡単に|平易|やさしく/},
+  {cmd:"/compare",    re:/比較|違い|どっち|どちら|対比|使い分け/},
+  {cmd:"/critique",   re:/弱点|批評|欠点|問題点|ダメ出し/},
+  {cmd:"/scout",      re:/抜け漏れ|見落とし|洗い出|漏れがないか|リスク/},
+  {cmd:"/analyst",    re:/分析|集計|傾向|統計|データを/},
+  {cmd:"/research",   re:/調査|調べて|深掘り|リサーチ|文献|エビデンス/},
+  {cmd:"/roadmap",    re:/ロードマップ|手順|進め方|段取り|流れを/},
+  {cmd:"/plan",       re:/計画|プラン|スケジュール|工程|設計して/},
+  {cmd:"/checklist",  re:/チェックリスト|一覧に|やること|抜けなく|リスト化/},
+  {cmd:"/translate",  re:/翻訳|英語に|日本語に|訳して/},
+  {cmd:"/proofread",  re:/校正|誤字|添削|文章.{0,4}チェック/},
+  {cmd:"/email",      re:/メール|返信文|文面|宛て/},
+  {cmd:"/brainstorm", re:/アイデア|ブレスト|案を出|発想/},
+  {cmd:"/pitch",      re:/提案|売り込み|プレゼン|訴求/},
+  {cmd:"/security",   re:/セキュリティ|脆弱|安全性|攻撃|漏洩/},
+  {cmd:"/pm",         re:/優先順位|優先度|要件|仕様/},
+  {cmd:"/teacher",    re:/教えて|解説して|学びたい|理解したい/},
+  {cmd:"/godmode",    re:/網羅|徹底的|詳しく|全パターン|漏れなく詳細/}
+];
+function suggestCommands(task, existing){
+  const scores=[];
+  COMMAND_HINTS.forEach(h=>{
+    const m=task.match(new RegExp(h.re.source,"g"));
+    if(m) scores.push({cmd:h.cmd, n:m.length});
+  });
+  scores.sort((a,b)=>b.n-a.n);
+  const picked=[];
+  for(const s of scores){
+    if(picked.length>=3) break;
+    if(existing.includes(s.cmd)) continue;
+    const all=existing.concat(picked);
+    const conflict=CMD_CONFLICTS.some(pair=>pair.includes(s.cmd)&&pair.some(p=>all.includes(p)));
+    if(conflict) continue;
+    picked.push(s.cmd);
+  }
+  return picked;
+}
+
+/* infer success criteria from the handwritten task */
+const SUCCESS_HINTS=[
+  {re:/抽出|検出|洗い出|一覧|リスト|挙げ|ピックアップ/, t:"対象が漏れなく抽出され、各項目に根拠（該当理由・数値）が併記されていること。"},
+  {re:/集計|分析|傾向|統計|比率|割合/,                   t:"集計・分析の前提と数値が明示され、結論が根拠づけて示されていること。"},
+  {re:/比較|違い|どっち|どちら|使い分け/,                 t:"各選択肢が同じ観点で比較され、長所・短所と推奨が根拠つきで示されていること。"},
+  {re:/不具合|バグ|エラー|修正|デバッグ|直/,             t:"不具合の原因が特定され、修正内容と、それで問題が解消する理由が示されていること。"},
+  {re:/実装|作成|開発|作って|組ん|構築/,                 t:"要件を満たす成果物が作られ、想定される例外・エッジケースへの対応が説明されていること。"},
+  {re:/要約|まとめ|要点/,                                 t:"元の重要点が漏れなく反映され、簡潔にまとまっていること。"},
+  {re:/校正|添削|リライト|書き換え|文章/,                 t:"意図が保たれたまま、誤り・不自然さが解消され、読みやすくなっていること。"},
+  {re:/資料|報告|文書|スライド|マニュアル|説明/,         t:"目的と読者に合った構成で、過不足なく分かりやすくまとまっていること。"}
+];
+function inferSuccess(task){
+  for(const h of SUCCESS_HINTS){ if(h.re.test(task)) return h.t; }
+  return "依頼内容が漏れなく満たされ、判断の根拠（数値・条件）が併記され、推測を含む場合は明示されていること。";
+}
+
+/* complexity analysis -> split decision */
+function analyzeComplexity(task){
+  const steps=splitTask(task);
+  const seqMarks=(task.match(/まず|最初に|次に|その後|続いて|それから|さらに|最後に|加えて/g)||[]).length;
+  const deliverables=["表","一覧","エクセル","excel","xlsx","スライド","powerpoint","pptx",
+    "ワード","word","docx","要約","レポート","メール","グラフ","csv"]
+    .filter(k=>new RegExp(k,"i").test(task)).length;
+  let score=0; const reasons=[];
+  if(steps.length>=3){score+=2; reasons.push(`工程が${steps.length}個に分かれている`);}
+  else if(steps.length===2){score+=1; reasons.push("工程が2つある");}
+  if(seqMarks>=2){score+=1; reasons.push("「まず／次に」等の順序表現が複数ある");}
+  if(deliverables>=2){score+=2; reasons.push(`成果物が複数種類ある（${deliverables}種）`);}
+  if(task.length>200){score+=1; reasons.push("依頼文が長い");}
+  const split = score>=3 && steps.length>=2;
+  return {steps, split, score, reasons};
+}
+
+/* build a chained (split) prompt sharing role/context/constraints */
+function assembleChain(steps){
+  const useXml=S.toggles.xml;
+  const wrap=(t,c)=> useXml?`<${t}>\n${c}\n</${t}>`:c;
+  const head=[];
+  const rl=roleLine();
+  if(rl){let s="あなたは"+rl+"です。";if(S.roleDetail.trim())s+=" "+S.roleDetail.trim();head.push("__SYS__"+s);}
+  if(S.context.trim()) head.push(wrap("context",S.context.trim()));
+  const cons=S.constraints.split(/\n/).map(x=>x.trim()).filter(Boolean);
+  if(cons.length) head.push(wrap("constraints",cons.map(c=>"- "+c).join("\n")));
+  head.push("__CMT__以下の工程を順番に実行してください。各ターンは前ターンの出力を入力にします。");
+  const turns=steps.map((s,i)=>
+    `【ターン${i+1}】`+(i>0?"（前ターンの出力を使用）\n":"\n")+wrap("task",s)
+  ).join("\n\n────────────\n\n");
+  const tail=[];
+  const outTxt=OUT_TEXT[S.out]; const fmt=[];
+  if(outTxt) fmt.push(outTxt);
+  if(S.lang) fmt.push("回答は"+S.lang+"で記述してください。");
+  if(S.tone.trim()) fmt.push("トーン・読者："+S.tone.trim());
+  if(fmt.length) tail.push(wrap("output_format",fmt.join("\n")));
+  if(S.success.trim()) tail.push(wrap("success_criteria",S.success.trim()));
+  return [...head,turns,...tail].join("\n\n");
+}
+
+/* ===================== undo snapshot ===================== */
+let undoSnap=null;
+function snapshotState(){
+  return JSON.parse(JSON.stringify({
+    task:S.task, role:S.role, roleCustom:S.roleCustom, roleDetail:S.roleDetail,
+    context:S.context, constraints:S.constraints, success:S.success,
+    lang:S.lang, tone:S.tone, out:S.out,
+    subagents:S.subagents, subMode:S.subMode, subCustom:S.subCustom,
+    commands:S.commands, examples:S.examples, toggles:S.toggles, splitActive:S.splitActive
+  }));
+}
+function restoreState(s){
+  Object.assign(S, JSON.parse(JSON.stringify(s)));
+  $("#task").value=S.task; $("#context").value=S.context;
+  $("#constraints").value=S.constraints; $("#success").value=S.success;
+  $("#roleCustom").value=S.roleCustom; $("#roleDetail").value=S.roleDetail;
+  $("#tone").value=S.tone; $("#lang").value=S.lang; $("#subCustom").value=S.subCustom;
+  $("#roleCustomWrap").classList.toggle("hidden", S.role!=="custom");
+  buildRolePills(); buildOutPills(); buildToggles(); buildSubPills(); buildSubMode();
+  buildCommands($("#cmdSearch").value); renderCmdSelected(); renderExamples(); updateAccStatus();
+}
+
+/* ===================== RECONSTRUCT ===================== */
+function reconstruct(){
+  if(!S.task.trim()){ toast("先に①を書いてください"); return; }
+  undoSnap=snapshotState();
+  const added=[], info=[];
+
+  // apply low-risk best practices
+  if(!S.toggles.xml){ S.toggles.xml=true; added.push("XMLタグで構造化"); }
+  if(!S.toggles.actionize){ S.toggles.actionize=true; added.push("「実行する」形に明確化"); }
+  if(!S.toggles.clarify){ S.toggles.clarify=true; }
+
+  // role
+  if(roleLine()===""){
+    const r=suggestRole(S.task);
+    if(r){ S.role="custom"; S.roleCustom=r;
+      $("#roleCustomWrap").classList.remove("hidden");
+      $("#roleCustom").value=r; added.push("ロールを推定して付与：「"+r+"」");
+    } else info.push("ロール未設定：専門性を指定するとさらに精度が上がります");
+  }
+
+  // success criteria (inferred from task)
+  if(!S.success.trim()){
+    S.success=inferSuccess(S.task);
+    $("#success").value=S.success; added.push("完了条件をタスクから推定して記載（⑦で手直しできます）");
+  }
+
+  // vague words
+  const vague=VAGUE.filter(v=>S.task.includes(v));
+  if(vague.length) added.push("曖昧表現の明確化指示を追加：「"+vague.join("」「")+"」");
+
+  // auto-select relevant commands
+  const cmdAdd=suggestCommands(S.task, S.commands);
+  if(cmdAdd.length){
+    S.commands=S.commands.concat(cmdAdd);
+    added.push("コマンドを自動選択："+cmdAdd.join(" "));
+  }
+
+  // output format hint
+  if(S.out==="none" && !S.tone.trim()) info.push("出力形式は未指定：必要なら②で表/Excel等を選べます");
+
+  // complexity -> split?
+  const a=analyzeComplexity(S.task);
+
+  // refresh UI to reflect mutations
+  buildRolePills(); buildToggles();
+  buildCommands($("#cmdSearch").value); renderCmdSelected();
+
+  S.genOnce=true; S.dirty=false; S.splitActive=a.split;
+  generateOutput();
+  renderChecks(); updateAccStatus();
+  renderMemo(added, info, {split:a.split, n:a.steps.length, reasons:a.reasons});
+  toast(a.split ? (a.steps.length+"ターンに分割して再構成") : "再構成しました");
+}
+
+function renderMemo(added, info, split){
+  const box=$("#reconMemo");
+  const items=[];
+  added.forEach(t=>items.push(`<li class="add">${esc(t)}</li>`));
+  if(split.split) items.push(`<li class="add">複雑と判断し ${split.n} ターンに分割</li>`);
+  else items.push(`<li class="info">分割は不要と判断（1本のままでOK）</li>`);
+  info.forEach(t=>items.push(`<li class="warn">${esc(t)}</li>`));
+  const why = split.reasons.length
+    ? "判定理由："+split.reasons.join(" / ")
+    : "判定理由：単一の工程と判断";
+  const toggleLabel = split.split ? "→ やっぱり1本にまとめる" : "→ やっぱり分割する";
+  box.innerHTML=`<div class="memo">
+    <h4>再構成メモ <span class="badge ${split.split?'':'single'}">${split.split?split.n+' 分割':'1本'}</span>
+      <button class="memo-toggle" id="memoToggle">${toggleLabel}</button>
+      <button class="memo-toggle undo" id="memoUndo">↶ 元に戻す</button></h4>
+    <ul>${items.join("")}</ul>
+    <div class="why">${esc(why)}<br>※このメモはコピーには含まれません。</div>
+  </div>`;
+  const mt=$("#memoToggle");
+  if(mt) mt.onclick=()=>{
+    S.splitActive=!S.splitActive;
+    generateOutput();
+    const n=S.splitActive ? splitTask(S.task).length : 1;
+    renderMemo(added, info, {split:S.splitActive, n, reasons:split.reasons});
+  };
+  const mu=$("#memoUndo");
+  if(mu) mu.onclick=()=>{
+    if(!undoSnap){ toast("戻せる状態がありません"); return; }
+    restoreState(undoSnap); undoSnap=null;
+    $("#reconMemo").innerHTML="";
+    generateOutput(); renderChecks();
+    toast("再構成を元に戻しました");
+  };
+}
+$("#reconBtn").onclick=reconstruct;
+
+/* ===================== output + highlight ===================== */
+let CURRENT="";
+function setOutput(text){
+  CURRENT=text||"";
+  $("#out").innerHTML = text ? highlight(text) :
+    `<span class="empty">左に書くと、ここに整形済みプロンプトが自動で表示されます。右上のコピーで貼り付けられます。</span>`;
+  const chars=(text||"").length;
+  const tok=Math.round(chars/1.8); // rough JP-mixed estimate
+  $("#stat").innerHTML=`文字数 <b>${chars}</b> ・ 概算 <b>${tok}</b> tok`;
+}
+function highlight(t){
+  let h=esc(t);
+  // system line marker
+  h=h.replace(/__SYS__(.*)/g,'<span class="tok-sys">$1</span>');
+  h=h.replace(/__CMT__(.*)/g,'<span class="tok-cmt">$1</span>');
+  // xml tags
+  h=h.replace(/&lt;(\/?)([a-zA-Z_][\w]*)((?:\s[^&]*?)?)&gt;/g,(m,slash,name,attr)=>{
+    return `<span class="tok-punct">&lt;${slash}</span><span class="tok-tag">${name}</span>`+
+           (attr?`<span class="tok-attr">${attr}</span>`:"")+
+           `<span class="tok-punct">&gt;</span>`;
+  });
+  return h;
+}
+
+/* ===================== checklist ===================== */
+const CHECKS=[
+  {id:"clear", t:"明確・具体的な指示", s:"曖昧語を避け、やることを具体化",
+   test:()=>S.task.trim().length>10 && !VAGUE.some(v=>S.task.includes(v))},
+  {id:"role", t:"ロール付与", s:"専門家の視点を与える", test:()=>roleLine()!==""},
+  {id:"xml", t:"XMLタグ構造化", s:"要素の境界を明確化", test:()=>S.toggles.xml},
+  {id:"ex", t:"具体例（Few-shot）", s:"入出力例で挙動を固定",
+   test:()=>S.toggles.fewshot && S.examples.some(e=>e.in.trim()&&e.out.trim())},
+  {id:"cot", t:"段階的思考", s:"考えてから答えさせる", test:()=>S.toggles.cot},
+  {id:"out", t:"出力形式の指定", s:"成果物の受け取り方を明示", test:()=>S.out!=="none"},
+  {id:"succ", t:"完了条件・成功基準", s:"doneの定義", test:()=>S.success.trim()!==""},
+  {id:"ctx", t:"背景コンテキスト", s:"前提を渡す", test:()=>S.context.trim()!==""},
+  {id:"action", t:"行動の明示", s:"「提案」でなく「実行」", test:()=>S.toggles.actionize}
+];
+function renderChecks(){
+  const box=$("#checkList"); box.innerHTML="";
+  CHECKS.forEach(c=>{
+    const done=!!c.test();
+    const el=document.createElement("div");
+    el.className="ci"+(done?" done":"");
+    el.innerHTML=`<span class="dot">${done?"✓":""}</span>
+      <span class="cx"><b>${c.t}</b><small>${c.s}</small></span>`;
+    box.appendChild(el);
+  });
+}
+
+/* ===================== accordion ===================== */
+function setupAccordion(){
+  $$(".acc .acchead").forEach(h=>{
+    h.onclick=()=>h.parentElement.classList.toggle("open");
+  });
+}
+function accHasContent(key){
+  switch(key){
+    case "role": return roleLine()!=="" || S.subagents.length>0 || S.subCustom.trim()!=="";
+    case "task": return S.task.trim()!=="";
+    case "options": return S.toggles.cot||S.toggles.fewshot||S.toggles.longctx||S.toggles.ask||S.toggles.noguess||!S.toggles.xml||!S.toggles.clarify||!S.toggles.actionize;
+    case "cmd": return S.commands.length>0;
+    case "context": return S.context.trim()!=="";
+    case "examples": return S.toggles.fewshot && S.examples.some(e=>e.in.trim()&&e.out.trim());
+    case "constraints": return S.constraints.trim()!=="";
+    case "preset": return loadPresets().length>0;
+    case "success": return S.success.trim()!=="";
+    case "output": return S.out!=="none" || S.tone.trim()!=="";
+    case "handoff": return [$("#hoTopic").value,$("#hoDone").value,$("#hoState").value,$("#hoNext").value].some(v=>(v||"").trim()!=="");
+    default: return false;
+  }
+}
+function updateAccStatus(){
+  $$(".acc").forEach(a=>{
+    const dot=a.querySelector("[data-dot]");
+    if(dot) dot.classList.toggle("on", accHasContent(a.dataset.acc));
+  });
+}
+
+/* ===================== master render ===================== */
+function assembleHandoffAsk(){
+  return [
+"__CMT__このチャットを新しいチャットに引き継ぎたいので、要約を作成してください。",
+`<instructions>
+これまでのこのチャット全体を振り返り、次の3項目にまとめてください。
+- 新しいチャットの冒頭にそのまま貼り付けて使います。前置き・確認・挨拶は不要です。
+- 事実（決定・完了したこと）と、まだ済んでいないことを混同しないでください。
+- 簡潔に、箇条書き中心でお願いします。
+</instructions>`,
+`<topic>\nこの会話が何についてだったか、1行で\n</topic>`,
+`<background>\nこれまでの経緯・決定事項・完了したことを箇条書きで\n</background>`,
+`<current_state>\n現在の状態（ファイル名・バージョン・進捗など）を簡潔に\n</current_state>`
+  ].join("\n\n");
+}
+$("#hoAskBtn").onclick=()=>{
+  const mm=$("#reconMemo"); if(mm) mm.innerHTML="";
+  setOutput(assembleHandoffAsk());
+  toast("依頼文を作成しました。コピーして今のチャットの最後に貼ってください。");
+};
+$("#hoAltToggle").onclick=()=>{
+  const body=$("#hoAltBody");
+  const open=!body.classList.contains("hidden");
+  body.classList.toggle("hidden");
+  $("#hoAltToggle").textContent = open
+    ? "▸ 自分で手書きする場合（今のチャットが使えない時など）"
+    : "▾ 自分で手書きする場合（今のチャットが使えない時など）";
+};
+
+function assembleHandoff(){
+  const topic=($("#hoTopic").value||"").trim();
+  const done=($("#hoDone").value||"").trim();
+  const state=($("#hoState").value||"").trim();
+  const next=($("#hoNext").value||"").trim();
+  const parts=["__CMT__前のチャットからの続きです。以下の経緯を踏まえて対応してください。改めて経緯を説明する必要はありません。"];
+  if(topic) parts.push(`<topic>\n${topic}\n</topic>`);
+  if(done)  parts.push(`<background>\nこれまでの経緯・決定事項：\n${done}\n</background>`);
+  if(state) parts.push(`<current_state>\n${state}\n</current_state>`);
+  if(next)  parts.push(`<task>\n${next || "（次にやってほしいことをここに）"}\n</task>`);
+  else      parts.push(`<task>\n（次にやってほしいことをここに）\n</task>`);
+  return parts.join("\n\n");
+}
+$("#hoBtn").onclick=()=>{
+  const any=[$("#hoTopic").value,$("#hoDone").value,$("#hoState").value,$("#hoNext").value].some(v=>(v||"").trim()!=="");
+  if(!any){ toast("引き継ぎたい内容を書いてください"); return; }
+  const mm=$("#reconMemo"); if(mm) mm.innerHTML="";
+  setOutput(assembleHandoff());
+  updateAccStatus();
+  toast("引き継ぎプロンプトを作成しました。コピーして新しいチャットの最初に貼り付けてください。");
+};
+["hoTopic","hoDone","hoState","hoNext"].forEach(id=>{
+  const el=$("#"+id); if(el) el.addEventListener("input", updateAccStatus);
+});
+
+function generateOutput(){
+  if(S.splitActive){
+    setOutput(assembleChain(splitTask(S.task)));
+  } else {
+    const mm=$("#reconMemo"); if(mm) mm.innerHTML="";
+    setOutput(assembleBuild());
+  }
+  S.dirty=false; updateGenBtn();
+}
+function updateGenBtn(){
+  const b=$("#genBtn"); if(!b) return;
+  const dirty=S.dirty && S.genOnce && !S.autoUpdate;
+  b.classList.toggle("dirty", dirty);
+  if(!S.genOnce || !S.task.trim()){ b.textContent="▶ プロンプトを作成する"; return; }
+  b.textContent = S.autoUpdate ? "↻ 今すぐ更新"
+    : (dirty ? "↻ 作り直す（変更あり）" : "↻ 作り直す");
+}
+function render(){
+  if(S.mode!=="build") return;
+  updateAccStatus();
+  renderChecks();
+  if(S.autoUpdate){ S.genOnce=true; generateOutput(); }
+  else if(S.genOnce){ S.dirty=true; updateGenBtn(); }
+}
+$("#genBtn").onclick=()=>{
+  S.splitActive=false; S.genOnce=true; generateOutput(); renderChecks(); updateAccStatus(); toast("作成しました");
+};
+$("#autoUpd").onchange=e=>{
+  S.autoUpdate=e.target.checked;
+  if(S.autoUpdate){ S.genOnce=true; generateOutput(); }
+  updateGenBtn();
+};
+
+/* ===================== actions ===================== */
+function fallbackCopyText(text){
+  return new Promise((resolve,reject)=>{
+    try{
+      const ta=document.createElement("textarea");
+      ta.value=text;
+      // iOS Safariはビューポート外・非表示要素だとexecCommandが失敗しやすいため、
+      // 画面内・極小サイズで見えない形にして確実に選択させる
+      ta.style.position="fixed";
+      ta.style.top="0"; ta.style.left="0";
+      ta.style.width="2em"; ta.style.height="2em";
+      ta.style.padding="0"; ta.style.border="none"; ta.style.outline="none";
+      ta.style.boxShadow="none"; ta.style.background="transparent";
+      ta.style.fontSize="16px"; // iOSでのズーム防止
+      ta.setAttribute("readonly","");
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      ta.setSelectionRange(0, text.length); // iOS対応
+      const ok=document.execCommand("copy");
+      document.body.removeChild(ta);
+      ok ? resolve() : reject(new Error("execCommand failed"));
+    }catch(e){ reject(e); }
+  });
+}
+function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+    return navigator.clipboard.writeText(text).catch(()=>fallbackCopyText(text));
+  }
+  return fallbackCopyText(text);
+}
+function selectOutputForManualCopy(){
+  try{
+    const node=$("#out");
+    const range=document.createRange();
+    range.selectNodeContents(node);
+    const sel=window.getSelection();
+    sel.removeAllRanges(); sel.addRange(range);
+  }catch(e){ /* noop */ }
+}
+$("#copyBtn").onclick=()=>{
+  const txt=CURRENT.replace(/__SYS__/g,"").replace(/__CMT__/g,"");
+  if(!txt.trim()){ toast("コピーする内容がありません"); return; }
+  copyText(txt).then(()=>toast("コピーしました"))
+    .catch(()=>{
+      selectOutputForManualCopy();
+      toast("自動コピーできませんでした。出力欄が選択状態です。長押し→「コピー」を選んでください。");
+    });
+};
+$("#resetBtn").onclick=()=>{
+  if(!confirm("入力内容をリセットしますか？"))return;
+  location.reload();
+};
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),1600);}
+
+/* ===================== init ===================== */
+buildRolePills();buildOutPills();buildToggles();renderExamples();buildCommands("");renderCmdSelected();
+buildSubPills();buildSubMode();setupAccordion();renderPresetList();updateGenBtn();setOutput("");render();
+</script>
+</body>
+</html>
