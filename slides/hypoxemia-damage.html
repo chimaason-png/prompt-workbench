@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>低酸素血症が身体に与えるダメージ</title>
+<style>
+  /* ============================================================
+     DESIGN TOKENS — 固定パレット。値は変更しない。
+     詳細は references/design-system.md を参照。
+     ============================================================ */
+  :root{
+    --bg:        #15161A;   /* 背景ベース(チャコールグレー。粒状ノイズ/ビネットが乗るよう黒よりわずかに明るくしてある) */
+    --bg-panel:  #1E2026;   /* パネル/カード面 */
+    --bg-panel-2:#272A32;   /* パネル内強調面 */
+    --fg:        #F2F1EC;   /* 本文(温かみのあるオフホワイト) */
+    --fg-muted:  #9AA0AC;   /* 補助テキスト */
+    --accent:    #CBAB82;   /* 主アクセント(カフェラテ) */
+    --accent-2:  #8FA37C;   /* 副アクセント(セージグリーン、カフェラテと合わせた寒色寄りの差し色) */
+    --line:      #2F3238;   /* 罫線 */
+    --danger:    #D96C6C;   /* 警告・注意(多用しない) */
+
+    --font: Meiryo, "Yu Gothic UI", "Yu Gothic", "Segoe UI", sans-serif;
+    --font-min: 16px; /* 本文・補助テキストが下回ってはいけない絶対最小サイズ */
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html,body{
+    width:100%; height:100%;
+    background:#000;
+    font-family:var(--font);
+    overflow:hidden;
+  }
+
+  /* ============================================================
+     VIEWPORT — 16:9を常に維持してレターボックス表示。
+     内部は cqw (container query width) 単位で組んでいるため、
+     ウィンドウサイズが変わっても比率・余白・文字サイズの関係は
+     絶対に崩れない。これが「レイアウトが毎回変わる」問題への対策。
+     ============================================================ */
+  .deck{
+    width:100vw; height:100vh;
+    display:flex; align-items:center; justify-content:center;
+    background:#000;
+  }
+  .slide-viewport{
+    container-type: inline-size;
+    aspect-ratio: 16/9;
+    width: min(100vw, 177.78vh);
+    max-height:100vh;
+    position:relative;
+    color:var(--fg);
+    overflow:hidden;
+    box-shadow:0 0 60px rgba(0,0,0,.6);
+
+    /* 「写真のような黒」— ベタ塗りではなく、粒状ノイズ + ビネットを重ねて
+       黒背景に質感を出す。すべてCSS/インラインSVGのみで完結するので
+       単一HTMLファイルの可搬性は保たれる(外部画像に依存しない)。 */
+    background-color: var(--bg);
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncR type='linear' slope='3.5' intercept='-1.3'/><feFuncG type='linear' slope='3.5' intercept='-1.3'/><feFuncB type='linear' slope='3.5' intercept='-1.3'/></feComponentTransfer></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/></svg>"),
+      radial-gradient(140% 140% at 50% 25%, rgba(255,248,235,.08), rgba(0,0,0,0) 45%, rgba(0,0,0,.7) 100%);
+    background-size: 220px 220px, cover;
+    background-blend-mode: screen, normal;
+  }
+
+  .slide{
+    position:absolute; inset:0;
+    display:none;
+    flex-direction:column;
+    padding: 6.25cqw 8.33cqw;
+  }
+  .slide.active{ display:flex; }
+
+  /* ---- 共通パーツ ---- */
+  .eyebrow{
+    font-size:clamp(16px, 1.1cqw, 32px);
+    font-weight:700;
+    letter-spacing:.2em;
+    color:var(--accent);
+    text-transform:uppercase;
+    margin-bottom:1cqw;
+  }
+  .footer{
+    position:absolute;
+    left:8.33cqw; right:8.33cqw; bottom:3.5cqw;
+    display:flex; justify-content:space-between;
+    font-size:clamp(16px, .85cqw, 20px); color:var(--fg-muted);
+    border-top:1px solid var(--line);
+    padding-top:1cqw;
+  }
+
+  ul.bullets{ list-style:none; }
+  ul.bullets li{
+    position:relative;
+    font-size:clamp(16px, 1.7cqw, 48px); line-height:1.6;
+    padding-left:1.6cqw;
+    margin-bottom:1.3cqw;
+    color:var(--fg);
+  }
+  ul.bullets li::before{
+    content:"";
+    position:absolute; left:0; top:.62cqw;
+    width:.5cqw; height:.5cqw;
+    background:var(--accent);
+    border-radius:1px;
+    transform:rotate(45deg);
+  }
+  ul.bullets li b{ color:var(--accent); font-weight:600; }
+
+  h1.slide-title{
+    font-size:clamp(28px, 3.2cqw, 80px);
+    font-weight:800;
+    letter-spacing:-.01em;
+    margin-bottom:3cqw;
+    padding-bottom:1.2cqw;
+    border-bottom:2px solid var(--line);
+  }
+  h1.slide-title span{ color:var(--accent); }
+
+  .caption{ font-size:clamp(16px, 1cqw, 28px); color:var(--fg-muted); margin-top:1cqw; }
+
+  /* ============================================================
+     レイアウト1: 表紙 (title)
+     ============================================================ */
+  .slide.title{ justify-content:center; }
+  .slide.title .eyebrow{ font-size:clamp(16px, 1.3cqw, 34px); }
+  .slide.title h1{
+    font-size:clamp(40px, 6.2cqw, 170px); font-weight:900; line-height:1.2;
+    letter-spacing:-.015em;
+    max-width:85%;
+  }
+  .slide.title .subtitle{
+    font-size:clamp(18px, 1.9cqw, 50px); color:var(--fg-muted); margin-top:2cqw;
+  }
+  .slide.title .meta{
+    position:absolute; left:8.33cqw; bottom:6.25cqw;
+    font-size:clamp(16px, 1cqw, 26px); color:var(--fg-muted);
+    display:flex; gap:2cqw;
+  }
+  .slide.title .meta .bar{
+    width:3cqw; height:2px; background:var(--accent);
+    align-self:center;
+  }
+
+  /* ============================================================
+     レイアウト2: 章扉 (section)
+     ============================================================ */
+  .slide.section{ justify-content:center; }
+  .slide.section .num{
+    font-size:clamp(18px, 2cqw, 50px); color:var(--accent);
+    font-weight:800; letter-spacing:.1em;
+    margin-bottom:1.5cqw;
+  }
+  .slide.section h1{
+    font-size:clamp(32px, 4.6cqw, 130px); font-weight:900; letter-spacing:-.015em; max-width:80%;
+  }
+  .slide.section .rule{
+    width:6cqw; height:4px; background:var(--accent);
+    margin-top:2.2cqw;
+  }
+
+  /* ============================================================
+     レイアウト3: 箇条書き (bullets)
+     ============================================================ */
+  .slide.bullets ul.bullets{ max-width:88%; }
+
+  /* ============================================================
+     レイアウト4: 2列 (two-col)
+     ============================================================ */
+  .slide.two-col .cols{
+    display:grid; grid-template-columns:1fr 1fr; gap:4cqw;
+    flex:1;
+  }
+  .slide.two-col .col h2{
+    font-size:clamp(18px, 1.5cqw, 40px); color:var(--accent);
+    margin-bottom:1.2cqw; font-weight:700;
+  }
+  .slide.two-col .col p,
+  .slide.two-col .col li{ font-size:clamp(16px, 1.4cqw, 40px); line-height:1.6; color:var(--fg); }
+  .slide.two-col .col ul{ list-style:none; }
+  .slide.two-col .col ul li{ margin-bottom:.8cqw; padding-left:1.2cqw; position:relative; }
+  .slide.two-col .col ul li::before{
+    content:""; position:absolute; left:0; top:.55cqw;
+    width:.4cqw; height:.4cqw; background:var(--accent-2);
+  }
+  .slide.two-col .col img{ width:100%; border-radius:4px; }
+  .slide.two-col .divider{
+    width:1px; background:var(--line);
+  }
+
+  /* ============================================================
+     レイアウト5: 図表 (media)
+     ============================================================ */
+  .slide.media .media-area{
+    flex:1;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:6px;
+    overflow:hidden;
+  }
+  .slide.media .media-area img,
+  .slide.media .media-area svg{ max-width:100%; max-height:100%; }
+  .slide.media .caption{ text-align:center; }
+
+  /* ============================================================
+     レイアウト6: 引用 (quote)
+     ============================================================ */
+  .slide.quote{ justify-content:center; align-items:center; text-align:center; }
+  .slide.quote .mark{ font-size:clamp(32px, 5cqw, 140px); color:var(--accent); line-height:1; margin-bottom:1cqw; }
+  .slide.quote blockquote{
+    font-size:clamp(22px, 2.6cqw, 70px); font-weight:700; line-height:1.5;
+    max-width:78%; color:var(--fg);
+  }
+  .slide.quote .attribution{
+    margin-top:2cqw; font-size:clamp(16px, 1.2cqw, 32px); color:var(--fg-muted);
+  }
+
+  /* ============================================================
+     レイアウト7: まとめ (summary)
+     ============================================================ */
+  .slide.summary .takeaways{
+    display:flex; flex-direction:column; gap:1.6cqw;
+    flex:1; justify-content:center;
+  }
+  .slide.summary .takeaway{
+    display:flex; align-items:baseline; gap:1.5cqw;
+    padding:1.4cqw 1.8cqw;
+    background:var(--bg-panel);
+    border-left:3px solid var(--accent);
+    border-radius:2px;
+  }
+  .slide.summary .takeaway .n{
+    font-size:clamp(18px, 1.8cqw, 48px); color:var(--accent); font-weight:800;
+  }
+  .slide.summary .takeaway .t{ font-size:clamp(16px, 1.6cqw, 44px); color:var(--fg); }
+  .slide.summary.closing{ justify-content:center; align-items:center; text-align:center; }
+  .slide.summary.closing h1{ font-size:clamp(28px, 4cqw, 110px); font-weight:900; letter-spacing:-.01em; }
+  .slide.summary.closing .subtitle{ font-size:clamp(18px, 1.6cqw, 42px); color:var(--fg-muted); margin-top:1.5cqw; }
+
+  /* ---- 進捗バー(任意、消しても良い) ---- */
+  .progress{
+    position:absolute; left:0; bottom:0; height:3px;
+    background:var(--accent);
+    transition:width .25s ease;
+  }
+</style>
+</head>
+<body>
+
+<div class="deck">
+  <div class="slide-viewport" id="viewport">
+
+    <!-- ============ 1. 表紙 (title) ============ -->
+    <section class="slide title active">
+      <div class="eyebrow">CLINICAL QUESTION × EVIDENCE</div>
+      <h1>低酸素血症が<br>身体に与えるダメージ</h1>
+      <div class="subtitle">分子メカニズムから臓器障害・予後まで ― Consensus + PubMed による文献レビュー</div>
+      <div class="meta">
+        <div class="bar"></div>
+        <span>理学療法部門 勉強会資料</span>
+        <span>2026.12.05</span>
+      </div>
+    </section>
+
+    <section class="slide bullets">
+      <h1 class="slide-title">臨床疑問と検索方法</h1>
+      <ul class="bullets">
+        <li><b>臨床疑問</b>：低酸素血症は、細胞・臓器・予後にどのようなダメージを与えるか。</li>
+        <li><b>英語クエリ</b>：hypoxemia / intermittent hypoxia × organ damage, mortality, cognitive impairment</li>
+        <li><b>使用ツール</b>：Consensus（論文検索）＋ PubMed（書誌・DOI確認）</li>
+        <li><b>注意</b>：数値は検索で得られた抄録の記載のみ。記載のない値は載せていない。</li>
+        <li><b>「vera」</b>は本環境で接続できず未使用（PubMedで代替）。</li>
+      </ul>
+      <div class="footer"><span>低酸素血症が身体に与えるダメージ</span><span class="page-num"></span></div>
+    </section>
+
+    <section class="slide section">
+      <div class="num">01</div>
+      <h1>細胞・分子レベルで<br>何が起きるか</h1>
+      <div class="rule"></div>
+    </section>
+
+    <section class="slide two-col">
+      <h1 class="slide-title">持続的な低酸素 vs 間欠的低酸素</h1>
+      <div class="cols">
+        <div class="col">
+          <h2>持続的（sustained）低酸素</h2>
+          <ul>
+            <li>HIF経由の<b>適応反応</b>が主体（造血・血管新生・代謝再編）</li>
+            <li>ただし重度・遷延すると、神経炎症・酸化ストレス・ミトコンドリア障害・細胞死を招く［Choi 2024］</li>
+            <li>低酸素は「細胞・臓器損傷につながりうる」［Burtscher 2023］</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h2>間欠的（intermittent）低酸素</h2>
+          <ul>
+            <li>低酸素と再酸素化の反復 → <b>虚血再灌流様の損傷</b>［Dewan 2015］</li>
+            <li>ROSの burst が抗酸化防御を上回り、NF-κB 介在の炎症を誘導［Badran 2026］</li>
+            <li>内皮機能障害・高血圧・インスリン抵抗性へ</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer"><span>低酸素血症が身体に与えるダメージ</span><span class="page-num"></span></div>
+    </section>
+
+    <section class="slide bullets">
+      <h1 class="slide-title">鍵となる経路：HIF ― ROS ― ミトコンドリア</h1>
+      <ul class="bullets">
+        <li>間欠的低酸素は <b>HIF-1α を増加、HIF-2α を減少</b>させる（実験モデル）。</li>
+        <li>HIF-1 依存のROS増加 → 化学反射の亢進・圧反射の抑制 → <b>交感神経活性↑・高血圧</b>。</li>
+        <li>同じROS経路が <b>インスリン抵抗性・2型糖尿病</b>、海馬NMDA受容体シグナルの障害（認知低下）にも関与。</li>
+        <li>HIFとミトコンドリアは密接に連携して低酸素適応を担う。破綻すると細胞・臓器損傷へ。</li>
+      </ul>
+      <div class="footer"><span>低酸素血症が身体に与えるダメージ</span><span class="page-num"></span></div>
+    </section>
+
+    <section class="slide section">
+      <div class="num">02</div>
+      <h1>臓器別のダメージ</h1>
+      <div class="rule"></div>
+    </section>
+
+    <section class="slide two-col">
+      <h1 class="slide-title">脳：酸化ストレス・炎症・アポトーシス</h1>
+      <div class="cols">
+        <div class="col">
+          <h2>メタアナリシス（げっ歯類）</h2>
+          <ul>
+            <li>60研究を統合。間欠的低酸素で <b>MDA・NOX↑、SOD↓</b></li>
+            <li>TNF-α・NF-κB・iNOS↑、HIF-1↑、<b>アポトーシス↑</b>（TUNEL・cleaved caspase-3）</li>
+            <li>BCL2・BDNFは有意変化なし</li>
+            <li>SMDの具体値は抄録に記載なし［El Amine 2024］</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h2>マウス実験</h2>
+          <ul>
+            <li>IH群で学習・記憶が低下。持続低酸素群では差なし［Miyo 2025］</li>
+            <li>96週のIHで物体認識が低下（p=0.0070）、神経炎症マーカー↑［Puech 2025］</li>
+            <li>老化の影響がIHで増悪 → <b>生物学的老化の加速</b>を示唆</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer"><span>低酸素血症が身体に与えるダメージ</span><span class="page-num"></span></div>
+    </section>
+
+    <section class="slide bullets">
+      <h1 class="slide-title">心血管・代謝・全身への影響</h1>
+      <ul class="bullets">
+        <li><b>交感神経活性化</b>と血圧上昇、全身・血管の炎症、<b>内皮機能障害</b>［Dewan 2015］</li>
+        <li>多臓器の慢性疾患（心血管・代謝・認知低下・がん進行）に関与［Dewan 2015］</li>
+        <li>OSAでは、CPAPの効果は<b>一部の患者群でのみ</b>みられ、ばらつきが大きい［Dewan 2015］</li>
+        <li>臓器・細胞ごとに反応は不均一（炎症 vs 修復）。可逆性は未解明［Badran 2026］</li>
+        <li>敗血症では、酸素が足りていても<b>ミトコンドリア機能不全</b>が多臓器不全の中心機序とされる［Regueira 2009］</li>
+      </ul>
+      <div class="footer"><span>低酸素血症が身体に与えるダメージ</span><span class="page-num"></span></div>
+    </section>
+
+    <section class="slide section">
+      <div class="num">03</div>
+      <h1>臨床アウトカム：<br>どれだけ死亡と関連するか</h1>
+      <div class="rule"></div>
+    </section>
+
+    <section class="slide two-col">
+      <h1 class="slide-title">低酸素血症と死亡の関連</h1>
+      <div class="cols">
+        <div class="col">
+          <h2>システマティックレビュー＋メタ解析</h2>
+          <ul>
+            <li>低中所得国、213研究・601,757人［Graham 2025］</li>
+            <li>入院時の有病率：新生児 24.5%、小児 12.1%、成人 10.8%</li>
+            <li>死亡の<b>オッズ4.84倍</b>（95%CI 4.11–5.69）</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h2>コホート研究</h2>
+          <ul>
+            <li>COVID-19肺炎140人：SpO₂が1上がるごとに死亡HR 0.93（95%CI 0.91–0.95, p&lt;.001）［Xie 2020］</li>
+            <li>ICU 1,604人中859人（54%）が低酸素血症。ICU死亡率は重症度で上昇［Grimaldi 2018］</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer"><span>低酸素血症が身体に与えるダメージ</span><span class="page-num"></span></div>
+    </section>
+
+    <section class="slide media">
+      <h1 class="slide-title">ICUでは低酸素血症の重症度とともに死亡率が上昇</h1>
+      <div class="media-area">
+        <svg viewBox="0 0 800 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ICU死亡率 軽症21% 中等症26% 重症50%">
+          <g font-family="Meiryo, 'Yu Gothic', sans-serif">
+            <line x1="90" y1="280" x2="740" y2="280" stroke="#2F3238" stroke-width="2"/>
+            <rect x="140" y="175.4" width="140" height="104.6" fill="#8FA37C"/>
+            <rect x="330" y="150" width="140" height="130" fill="#CBAB82"/>
+            <rect x="520" y="30" width="140" height="250" fill="#D96C6C"/>
+            <text x="210" y="165" fill="#F2F1EC" font-size="26" font-weight="700" text-anchor="middle">21%</text>
+            <text x="400" y="140" fill="#F2F1EC" font-size="26" font-weight="700" text-anchor="middle">26%</text>
+            <text x="590" y="20" fill="#F2F1EC" font-size="26" font-weight="700" text-anchor="middle">50%</text>
+            <text x="210" y="312" fill="#9AA0AC" font-size="20" text-anchor="middle">軽症（P/F 201–300）</text>
+            <text x="400" y="312" fill="#9AA0AC" font-size="20" text-anchor="middle">中等症（101–200）</text>
+            <text x="590" y="312" fill="#9AA0AC" font-size="20" text-anchor="middle">重症（≤100）</text>
+          </g>
+        </svg>
+      </div>
+      <div class="caption">調整HR（対 軽症）：中等症 1.38（1.00–1.90）、重症 2.65（1.69–4.15）［Grimaldi 2018］</div>
+      <div class="footer"><span>低酸素血症が身体に与えるダメージ</span><span class="page-num"></span></div>
+    </section>
+
+    <section class="slide two-col">
+      <h1 class="slide-title">「低すぎる」も「高すぎる」も問題：酸素の落とし穴</h1>
+      <div class="cols">
+        <div class="col">
+          <h2>見逃される低酸素（hidden hypoxemia）</h2>
+          <ul>
+            <li>SpO₂≥88%でもSaO₂&lt;88%：87,971人中4,859人（5.5%）［Wong 2021］</li>
+            <li>24時間後のSOFAが高い（7.2 vs 6.29）</li>
+            <li>黒人患者の院内死亡 21.1% vs 15.0%（p&lt;.001）</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h2>過剰な酸素投与</h2>
+          <ul>
+            <li>25RCT・16,037人：liberal戦略で院内死亡 RR 1.21（1.03–1.43）［Chu 2018］</li>
+            <li>RCT 574人：PaO₂低め/高めで臓器障害に有意差なし（p=0.06）［Gelissen 2021］</li>
+            <li>NMA 17RCT：SpO₂ 95–96%が最良。MIDには届かず［Imai 2026］</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer"><span>低酸素血症が身体に与えるダメージ</span><span class="page-num"></span></div>
+    </section>
+
+    <section class="slide bullets">
+      <h1 class="slide-title">エビデンスの質と限界</h1>
+      <ul class="bullets">
+        <li><b>機序・臓器障害</b>はほぼ動物実験・総説。ヒトへの直接的な因果は未確立。</li>
+        <li><b>間欠的低酸素</b>の知見は主に睡眠時無呼吸（OSA）由来で、急性・持続性の低酸素血症には直接当てはまらない。</li>
+        <li><b>予後</b>は観察研究が中心。重症度の交絡（基礎疾患・年齢）を完全には除けない。</li>
+        <li><b>バイアスリスク</b>：本資料は抄録ベースで、RoB評価は未実施。</li>
+        <li><b>プレプリント</b>は含めていない（査読済みのみ）。</li>
+      </ul>
+      <div class="footer"><span>低酸素血症が身体に与えるダメージ</span><span class="page-num"></span></div>
+    </section>
+
+    <section class="slide summary">
+      <h1 class="slide-title">まとめ</h1>
+      <div class="takeaways">
+        <div class="takeaway"><span class="n">01</span><span class="t">低酸素は酸化ストレス・炎症・ミトコンドリア障害を介して脳・心血管・代謝に障害を与える（機序は主に動物・総説）。</span></div>
+        <div class="takeaway"><span class="n">02</span><span class="t">間欠的低酸素は再灌流様の損傷で、持続性低酸素とは反応が異なる。</span></div>
+        <div class="takeaway"><span class="n">03</span><span class="t">低酸素血症は死亡と強く関連し（OR 4.84）、重症度が高いほど予後不良。</span></div>
+        <div class="takeaway"><span class="n">04</span><span class="t">酸素は「足りない」も「多すぎる」も不利。SpO₂は過信せず、適正範囲を保つ。</span></div>
+      </div>
+      <div class="footer"><span>臨床判断の最終決定は臨床家が行う</span><span class="page-num"></span></div>
+    </section>
+
+    <section class="slide two-col">
+      <h1 class="slide-title">参考文献（1/2）</h1>
+      <div class="cols">
+        <div class="col">
+          <ul>
+            <li>Dewan 2015, CHEST（総説）</li>
+            <li>Prabhakar 2020, J Clin Invest（総説）</li>
+            <li>Badran 2026, Eur Respir J（総説）</li>
+            <li>El Amine 2024, Eur Respir Rev（SR/MA）</li>
+            <li>Miyo 2025, Int J Mol Sci（マウス）</li>
+            <li>Puech 2025, Int J Mol Sci（マウス）</li>
+          </ul>
+        </div>
+        <div class="col">
+          <ul>
+            <li>Choi 2024, Int J Mol Sci（総説）</li>
+            <li>Burtscher 2023, Free Radic Biol Med（総説）</li>
+            <li>Regueira 2009, Med Intensiva（総説）</li>
+            <li>Graham 2025, Lancet Glob Health（SR/MA）</li>
+            <li>Xie 2020, Mayo Clin Proc（コホート）</li>
+            <li>Grimaldi 2018, Ann Intensive Care（点有病率）</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer"><span>DOI・URLは別途の文献リストに記載</span><span class="page-num"></span></div>
+    </section>
+
+    <section class="slide two-col">
+      <h1 class="slide-title">参考文献（2/2）</h1>
+      <div class="cols">
+        <div class="col">
+          <ul>
+            <li>Wong 2021, JAMA Netw Open（横断研究）</li>
+            <li>Chu 2018, Lancet（SR/MA, IOTA）</li>
+            <li>Gelissen 2021, JAMA（RCT）</li>
+            <li>Imai 2026, Am J Respir Crit Care Med（NMA）</li>
+          </ul>
+        </div>
+        <div class="col">
+          <ul>
+            <li>検索：Consensus（medical mode）、PubMed</li>
+            <li>検索日：2026年12月5日</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer"><span>DOI・URLは別途の文献リストに記載</span><span class="page-num"></span></div>
+    </section>
+
+    <section class="slide summary closing">
+      <h1>ご清聴ありがとうございました</h1>
+      <div class="subtitle">ご質問・ご意見をお願いします</div>
+    </section>
+
+    <div class="progress" id="progress"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const viewport = document.getElementById('viewport');
+  const progress = document.getElementById('progress');
+  let current = slides.findIndex(s => s.classList.contains('active'));
+  if (current < 0) current = 0;
+
+  // ページ番号 (CSS counter用にdata属性でも保持)
+  slides.forEach((s, i) => {
+    let numEl = s.querySelector('.page-num');
+    if (numEl) numEl.textContent = (i + 1) + ' / ' + slides.length;
+  });
+
+  function show(i){
+    if (i < 0 || i >= slides.length) return;
+    slides[current].classList.remove('active');
+    current = i;
+    slides[current].classList.add('active');
+    progress.style.width = ((current + 1) / slides.length * 100) + '%';
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)) { show(current + 1); e.preventDefault(); }
+    else if (['ArrowLeft','ArrowUp','PageUp'].includes(e.key)) { show(current - 1); e.preventDefault(); }
+    else if (e.key === 'Home') { show(0); e.preventDefault(); }
+    else if (e.key === 'End') { show(slides.length - 1); e.preventDefault(); }
+    else if (e.key.toLowerCase() === 'f') {
+      if (!document.fullscreenElement) viewport.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+  });
+
+  // クリックで次へ(左端3割クリックで戻る)
+  viewport.addEventListener('click', (e) => {
+    const rect = viewport.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    if (x < rect.width * 0.3) show(current - 1);
+    else show(current + 1);
+  });
+
+  progress.style.width = ((current + 1) / slides.length * 100) + '%';
+})();
+</script>
+
+</body>
+</html>
