@@ -1,616 +1,352 @@
-<!doctype html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>低酸素血症が身体に与えるダメージ</title>
 <style>
-  /* ============================================================
-     DESIGN TOKENS — 固定パレット。値は変更しない。
-     詳細は references/design-system.md を参照。
-     ============================================================ */
-  :root{
-    --bg:        #15161A;   /* 背景ベース(チャコールグレー。粒状ノイズ/ビネットが乗るよう黒よりわずかに明るくしてある) */
-    --bg-panel:  #1E2026;   /* パネル/カード面 */
-    --bg-panel-2:#272A32;   /* パネル内強調面 */
-    --fg:        #F2F1EC;   /* 本文(温かみのあるオフホワイト) */
-    --fg-muted:  #9AA0AC;   /* 補助テキスト */
-    --accent:    #CBAB82;   /* 主アクセント(カフェラテ) */
-    --accent-2:  #8FA37C;   /* 副アクセント(セージグリーン、カフェラテと合わせた寒色寄りの差し色) */
-    --line:      #2F3238;   /* 罫線 */
-    --danger:    #D96C6C;   /* 警告・注意(多用しない) */
-
-    --font: Meiryo, "Yu Gothic UI", "Yu Gothic", "Segoe UI", sans-serif;
-    --font-min: 16px; /* 本文・補助テキストが下回ってはいけない絶対最小サイズ */
-  }
-
-  *{ box-sizing:border-box; margin:0; padding:0; }
-
-  html,body{
-    width:100%; height:100%;
-    background:#000;
-    font-family:var(--font);
-    overflow:hidden;
-  }
-
-  /* ============================================================
-     VIEWPORT — 16:9を常に維持してレターボックス表示。
-     内部は cqw (container query width) 単位で組んでいるため、
-     ウィンドウサイズが変わっても比率・余白・文字サイズの関係は
-     絶対に崩れない。これが「レイアウトが毎回変わる」問題への対策。
-     ============================================================ */
-  .deck{
-    width:100vw; height:100vh;
-    display:flex; align-items:center; justify-content:center;
-    background:#000;
-  }
-  .slide-viewport{
-    container-type: inline-size;
-    aspect-ratio: 16/9;
-    width: min(100vw, 177.78vh);
-    max-height:100vh;
-    position:relative;
-    color:var(--fg);
-    overflow:hidden;
-    box-shadow:0 0 60px rgba(0,0,0,.6);
-
-    /* 「写真のような黒」— ベタ塗りではなく、粒状ノイズ + ビネットを重ねて
-       黒背景に質感を出す。すべてCSS/インラインSVGのみで完結するので
-       単一HTMLファイルの可搬性は保たれる(外部画像に依存しない)。 */
-    background-color: var(--bg);
-    background-image:
-      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncR type='linear' slope='3.5' intercept='-1.3'/><feFuncG type='linear' slope='3.5' intercept='-1.3'/><feFuncB type='linear' slope='3.5' intercept='-1.3'/></feComponentTransfer></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/></svg>"),
-      radial-gradient(140% 140% at 50% 25%, rgba(255,248,235,.08), rgba(0,0,0,0) 45%, rgba(0,0,0,.7) 100%);
-    background-size: 220px 220px, cover;
-    background-blend-mode: screen, normal;
-  }
-
-  .slide{
-    position:absolute; inset:0;
-    display:none;
-    flex-direction:column;
-    padding: 6.25cqw 8.33cqw;
-  }
-  .slide.active{ display:flex; }
-
-  /* ---- 共通パーツ ---- */
-  .eyebrow{
-    font-size:clamp(16px, 1.1cqw, 32px);
-    font-weight:700;
-    letter-spacing:.2em;
-    color:var(--accent);
-    text-transform:uppercase;
-    margin-bottom:1cqw;
-  }
-  .footer{
-    position:absolute;
-    left:8.33cqw; right:8.33cqw; bottom:3.5cqw;
-    display:flex; justify-content:space-between;
-    font-size:clamp(16px, .85cqw, 20px); color:var(--fg-muted);
-    border-top:1px solid var(--line);
-    padding-top:1cqw;
-  }
-
-  ul.bullets{ list-style:none; }
-  ul.bullets li{
-    position:relative;
-    font-size:clamp(16px, 1.7cqw, 48px); line-height:1.6;
-    padding-left:1.6cqw;
-    margin-bottom:1.3cqw;
-    color:var(--fg);
-  }
-  ul.bullets li::before{
-    content:"";
-    position:absolute; left:0; top:.62cqw;
-    width:.5cqw; height:.5cqw;
-    background:var(--accent);
-    border-radius:1px;
-    transform:rotate(45deg);
-  }
-  ul.bullets li b{ color:var(--accent); font-weight:600; }
-
-  h1.slide-title{
-    font-size:clamp(28px, 3.2cqw, 80px);
-    font-weight:800;
-    letter-spacing:-.01em;
-    margin-bottom:3cqw;
-    padding-bottom:1.2cqw;
-    border-bottom:2px solid var(--line);
-  }
-  h1.slide-title span{ color:var(--accent); }
-
-  .caption{ font-size:clamp(16px, 1cqw, 28px); color:var(--fg-muted); margin-top:1cqw; }
-
-  /* ============================================================
-     レイアウト1: 表紙 (title)
-     ============================================================ */
-  .slide.title{ justify-content:center; }
-  .slide.title .eyebrow{ font-size:clamp(16px, 1.3cqw, 34px); }
-  .slide.title h1{
-    font-size:clamp(40px, 6.2cqw, 170px); font-weight:900; line-height:1.2;
-    letter-spacing:-.015em;
-    max-width:85%;
-  }
-  .slide.title .subtitle{
-    font-size:clamp(18px, 1.9cqw, 50px); color:var(--fg-muted); margin-top:2cqw;
-  }
-  .slide.title .meta{
-    position:absolute; left:8.33cqw; bottom:6.25cqw;
-    font-size:clamp(16px, 1cqw, 26px); color:var(--fg-muted);
-    display:flex; gap:2cqw;
-  }
-  .slide.title .meta .bar{
-    width:3cqw; height:2px; background:var(--accent);
-    align-self:center;
-  }
-
-  /* ============================================================
-     レイアウト2: 章扉 (section)
-     ============================================================ */
-  .slide.section{ justify-content:center; }
-  .slide.section .num{
-    font-size:clamp(18px, 2cqw, 50px); color:var(--accent);
-    font-weight:800; letter-spacing:.1em;
-    margin-bottom:1.5cqw;
-  }
-  .slide.section h1{
-    font-size:clamp(32px, 4.6cqw, 130px); font-weight:900; letter-spacing:-.015em; max-width:80%;
-  }
-  .slide.section .rule{
-    width:6cqw; height:4px; background:var(--accent);
-    margin-top:2.2cqw;
-  }
-
-  /* ============================================================
-     レイアウト3: 箇条書き (bullets)
-     ============================================================ */
-  .slide.bullets ul.bullets{ max-width:88%; }
-
-  /* ============================================================
-     レイアウト4: 2列 (two-col)
-     ============================================================ */
-  .slide.two-col .cols{
-    display:grid; grid-template-columns:1fr 1fr; gap:4cqw;
-    flex:1;
-  }
-  .slide.two-col .col h2{
-    font-size:clamp(18px, 1.5cqw, 40px); color:var(--accent);
-    margin-bottom:1.2cqw; font-weight:700;
-  }
-  .slide.two-col .col p,
-  .slide.two-col .col li{ font-size:clamp(16px, 1.4cqw, 40px); line-height:1.6; color:var(--fg); }
-  .slide.two-col .col ul{ list-style:none; }
-  .slide.two-col .col ul li{ margin-bottom:.8cqw; padding-left:1.2cqw; position:relative; }
-  .slide.two-col .col ul li::before{
-    content:""; position:absolute; left:0; top:.55cqw;
-    width:.4cqw; height:.4cqw; background:var(--accent-2);
-  }
-  .slide.two-col .col img{ width:100%; border-radius:4px; }
-  .slide.two-col .divider{
-    width:1px; background:var(--line);
-  }
-
-  /* ============================================================
-     レイアウト5: 図表 (media)
-     ============================================================ */
-  .slide.media .media-area{
-    flex:1;
-    display:flex; align-items:center; justify-content:center;
-    background:var(--bg-panel);
-    border:1px solid var(--line);
-    border-radius:6px;
-    overflow:hidden;
-  }
-  .slide.media .media-area img,
-  .slide.media .media-area svg{ max-width:100%; max-height:100%; }
-  .slide.media .caption{ text-align:center; }
-
-  /* ============================================================
-     レイアウト6: 引用 (quote)
-     ============================================================ */
-  .slide.quote{ justify-content:center; align-items:center; text-align:center; }
-  .slide.quote .mark{ font-size:clamp(32px, 5cqw, 140px); color:var(--accent); line-height:1; margin-bottom:1cqw; }
-  .slide.quote blockquote{
-    font-size:clamp(22px, 2.6cqw, 70px); font-weight:700; line-height:1.5;
-    max-width:78%; color:var(--fg);
-  }
-  .slide.quote .attribution{
-    margin-top:2cqw; font-size:clamp(16px, 1.2cqw, 32px); color:var(--fg-muted);
-  }
-
-  /* ============================================================
-     レイアウト7: まとめ (summary)
-     ============================================================ */
-  .slide.summary .takeaways{
-    display:flex; flex-direction:column; gap:1.6cqw;
-    flex:1; justify-content:center;
-  }
-  .slide.summary .takeaway{
-    display:flex; align-items:baseline; gap:1.5cqw;
-    padding:1.4cqw 1.8cqw;
-    background:var(--bg-panel);
-    border-left:3px solid var(--accent);
-    border-radius:2px;
-  }
-  .slide.summary .takeaway .n{
-    font-size:clamp(18px, 1.8cqw, 48px); color:var(--accent); font-weight:800;
-  }
-  .slide.summary .takeaway .t{ font-size:clamp(16px, 1.6cqw, 44px); color:var(--fg); }
-  .slide.summary.closing{ justify-content:center; align-items:center; text-align:center; }
-  .slide.summary.closing h1{ font-size:clamp(28px, 4cqw, 110px); font-weight:900; letter-spacing:-.01em; }
-  .slide.summary.closing .subtitle{ font-size:clamp(18px, 1.6cqw, 42px); color:var(--fg-muted); margin-top:1.5cqw; }
-
-  /* ---- 進捗バー(任意、消しても良い) ---- */
-  .progress{
-    position:absolute; left:0; bottom:0; height:3px;
-    background:var(--accent);
-    transition:width .25s ease;
-  }
-</style>
-</head>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap');
+:root{--paper:#F0EAD9;--paper-2:#E7DFC9;--ink:#211F19;--ink-soft:#57534a;--arterial:#B23A26;--arterial-soft:#D98B77;--venous:#33475E;--venous-soft:#8CA0B3;--o2:#1E7A69;--o2-soft:#8FBFB2;--gold:#A9781F;--line:#C9BE9F;--card:#F8F4E8;--shadow:0 .6em 2em rgba(33,31,25,.22);}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:#161510;height:100%;}
+body{font-family:"Noto Sans JP","Yu Gothic","Hiragino Sans",sans-serif;color:var(--ink);}
+.stage-wrap{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(1200px 800px at 20% -10%,#221f18 0%,#161510 60%);overflow:hidden;}
+.stage{position:relative;aspect-ratio:16/9;width:min(100vw,177.78vh);background:var(--paper);overflow:hidden;box-shadow:0 2em 6em rgba(0,0,0,.55);font-size:calc(min(100vw,177.78vh)/100);}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(33,31,25,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(33,31,25,.035) 1px,transparent 1px);background-size:2.4em 2.4em;opacity:.5;}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;padding:3.2em 4.4em 2.6em 4.4em;opacity:0;pointer-events:none;z-index:0;transition:opacity .45s ease;}
+.slide.active{opacity:1;pointer-events:auto;z-index:2;}
+.head{display:flex;align-items:center;gap:1em;margin-bottom:1.1em;flex:0 0 auto;position:relative;z-index:1;}
+.phase-num{font-family:"Noto Serif JP","Yu Mincho",serif;font-weight:900;font-size:2.6em;line-height:1;-webkit-text-stroke:.045em var(--arterial);color:transparent;}
+.phase-tag{font-family:"JetBrains Mono",monospace;font-size:.85em;letter-spacing:.12em;color:var(--o2);text-transform:uppercase;border:1px solid var(--o2);padding:.35em .7em;border-radius:2em;white-space:nowrap;}
+.h1{font-family:"Noto Serif JP","Yu Mincho",serif;font-weight:700;font-size:2.05em;line-height:1.28;letter-spacing:.01em;flex:1;margin:0;}
+.body{flex:1 1 auto;min-height:0;min-width:0;display:flex;gap:2.2em;position:relative;z-index:1;}
+.col{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:.9em;}
+p.lead{font-size:1.38em;line-height:1.85;margin:0 0 .5em 0;}
+p{margin:0 0 .6em 0;font-size:1.18em;line-height:1.8;}
+.note{font-size:.98em;color:var(--ink-soft);line-height:1.65;}
+strong.em{color:var(--arterial);font-weight:700;}strong.em-v{color:var(--venous);font-weight:700;}strong.em-o{color:var(--o2);font-weight:700;}
+ul.points{margin:0;padding:0;list-style:none;}
+ul.points li{position:relative;padding-left:1.5em;margin-bottom:.75em;font-size:1.3em;line-height:1.7;}
+ul.points li::before{content:"";position:absolute;left:0;top:.6em;width:.55em;height:.55em;background:var(--o2);border-radius:50%;}
+ul.points.limit li::before{background:var(--arterial);border-radius:0;transform:rotate(45deg);}
+ul.points.gold li::before{background:var(--gold);}
+.cite{font-family:"JetBrains Mono",monospace;font-size:.72em;color:var(--gold);}
+.foot{flex:0 0 auto;display:flex;align-items:center;gap:1.4em;margin-top:.8em;position:relative;z-index:1;}
+.wave-wrap{flex:1;height:2.4em;position:relative;}
+.wave-wrap svg{width:100%;height:100%;display:block;overflow:visible;}
+.slide-idx{font-family:"JetBrains Mono",monospace;font-size:.8em;color:var(--ink-soft);white-space:nowrap;letter-spacing:.05em;}
+.slide-idx b{color:var(--ink);font-size:1.15em;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:.5em;padding:1.2em 1.6em;box-shadow:var(--shadow);min-height:0;min-width:0;overflow:hidden;}
+.card > *:last-child{margin-bottom:0;}
+.ct{font-family:"Noto Serif JP","Yu Mincho",serif;font-weight:700;font-size:1.32em;margin-bottom:.5em;}
+.card .tx{font-size:1.3em;line-height:1.75;}
+.col > .card{flex:1;display:flex;flex-direction:column;justify-content:center;}
+ul.points.big li{font-size:1.5em;margin-bottom:.9em;}
+.card .tx.big{font-size:1.45em;}
+.figcap{font-size:.95em;color:var(--ink-soft);margin-bottom:.5em;}
+.fig{flex:1;min-height:0;position:relative;}.fig>svg{position:absolute;inset:0;width:100%;height:100%;}
+.stat{display:flex;align-items:baseline;gap:.5em;font-family:"JetBrains Mono",monospace;}
+.stat .n{font-size:4.6em;font-weight:700;line-height:1;color:var(--arterial);}
+.stat .u{font-size:1em;color:var(--ink-soft);}
+.chips{display:flex;flex-wrap:wrap;gap:.5em;}
+.chip{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:1.1em;padding:.4em .8em;border-radius:.4em;}
+.chip.up{background:rgba(178,58,38,.1);border:1px solid var(--arterial-soft);color:var(--arterial);}
+.chip.dn{background:rgba(51,71,94,.1);border:1px solid var(--venous-soft);color:var(--venous);}
+.chip.nc{background:#eee6cf;border:1px solid var(--line);color:var(--ink-soft);}
+.tag{display:inline-block;font-family:"JetBrains Mono",monospace;font-size:.72em;font-weight:700;letter-spacing:.06em;padding:.2em .6em;border-radius:2em;border:1px solid currentColor;margin-right:.5em;vertical-align:.1em;}
+table.ev{width:100%;border-collapse:collapse;font-size:1.04em;}
+table.ev th,table.ev td{text-align:left;padding:.62em .8em;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.55;}
+table.ev th{font-weight:700;color:var(--ink-soft);font-size:.86em;}
+table.ev td.num{font-family:"JetBrains Mono",monospace;font-size:.92em;}
+.refs{columns:2;column-gap:2.4em;font-size:.78em;line-height:1.5;}
+.refs .r{break-inside:avoid;margin-bottom:.6em;display:block;}
+.refs .r b{color:var(--ink);font-weight:500;}
+.refs .r a{color:var(--venous);text-decoration:none;word-break:break-all;}
+.hint{position:fixed;right:1.2em;bottom:1.2em;z-index:50;font-family:"JetBrains Mono",monospace;font-size:12px;color:#cbb98a;background:rgba(0,0,0,.35);padding:.5em .9em;border-radius:2em;pointer-events:none;transition:opacity .6s ease;}
+.hint.hidden{opacity:0;}
+/* animations（外部ライブラリ不要） */
+@keyframes fadeup{from{opacity:0;transform:translateY(.9em)}to{opacity:1;transform:none}}
+@keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes comet{from{stroke-dashoffset:0}to{stroke-dashoffset:-1.25}}
+.slide.active .h1,.slide.active .card,.slide.active p.lead,.slide.active ul.points li,.slide.active .stat,.slide.active table.ev{animation:fadeup .55s ease-out both;animation-delay:calc(var(--i,0)*70ms);}
+.bar{transform-box:fill-box;transform-origin:50% 100%;}
+.slide.active .bar{animation:growY 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:.25s;}
+.edge{stroke-dasharray:1;stroke-dashoffset:0;}
+.slide.active .edge{animation:draw 1.1s ease-in-out both;animation-delay:.35s;}
+.foot-comet{stroke-dasharray:.22 2;animation:comet 3.4s linear infinite;}
+::selection{background:var(--o2);color:#fff;}
+</style></head>
 <body>
+<div class="stage-wrap"><div class="stage" id="stage">
 
-<div class="deck">
-  <div class="slide-viewport" id="viewport">
-
-    <!-- ============ 1. 表紙 (title) ============ -->
-    <section class="slide title active">
-      <div class="eyebrow">CLINICAL QUESTION × EVIDENCE</div>
-      <h1>低酸素血症が<br>身体に与えるダメージ</h1>
-      <div class="subtitle">分子メカニズムから臓器障害・予後まで ― Consensus + PubMed による文献レビュー</div>
-      <div class="meta">
-        <div class="bar"></div>
-        <span>理学療法部門 勉強会資料</span>
-        <span>2026.12.05</span>
+    <section class="slide">
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:1;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:.95em;letter-spacing:.18em;color:var(--o2);margin-bottom:1.6em;">PHYSIOLOGY &nbsp;/&nbsp; EVIDENCE REVIEW</div>
+        <h1 style="font-family:'Noto Serif JP','Yu Mincho',serif;font-weight:900;font-size:4.3em;line-height:1.32;margin:0 0 .5em 0;letter-spacing:.01em;">
+          <span style="color:var(--arterial);">低酸素血症</span>が<br>身体に与えるダメージ</h1>
+        <p style="font-size:1.3em;color:var(--ink-soft);max-width:46em;line-height:1.8;margin-top:.6em;">
+          細胞・分子レベルの機序から、臓器障害、死亡との関連、<br>そして「酸素は多ければ良いのか」まで — 文献レビュー</p>
+      </div>
+      <div class="foot" style="border-top:1px solid var(--line);padding-top:1em;">
+        <div style="font-size:.85em;color:var(--ink-soft);white-space:nowrap;">臨床疑問レビュー資料　|　Consensus ＋ PubMed　|　2026.12.05</div>
+        <div class="wave-wrap"><svg viewBox="0 0 600 40" preserveAspectRatio="none" class="foot-wave"></svg></div>
+        <div class="slide-idx"></div>
       </div>
     </section>
-
-    <section class="slide bullets">
-      <h1 class="slide-title">臨床疑問と検索方法</h1>
-      <ul class="bullets">
-        <li><b>臨床疑問</b>：低酸素血症は、細胞・臓器・予後にどのようなダメージを与えるか。</li>
-        <li><b>英語クエリ</b>：hypoxemia / intermittent hypoxia × organ damage, mortality, cognitive impairment</li>
-        <li><b>使用ツール</b>：Consensus（論文検索）＋ PubMed（書誌・DOI確認）</li>
-        <li><b>注意</b>：数値は検索で得られた抄録の記載のみ。記載のない値は載せていない。</li>
-        <li><b>vera</b>の要約は、原著の抄録で確認できた研究だけを採用。</li>
-      </ul>
-      <div class="footer"><span>低酸素血症が身体に与えるダメージ</span><span class="page-num"></span></div>
+    <section class="slide ">
+      <div class="head"><span class="phase-num">①</span><span class="phase-tag">QUESTION</span><h1 class="h1">低酸素血症は、身体のどこに・どれだけダメージを与えるのか</h1></div>
+      <div class="body">
+        <div class="col" style="flex:1.1;justify-content:center;">
+          <p class="lead"><strong class="em">低酸素血症（hypoxemia）</strong>は動脈血の酸素が不足した状態で、研究ではSpO₂&lt;90%が目安として使われることが多い<span class="cite">[Graham 2025]</span>。
+          呼吸器疾患だけでなく、敗血症・心不全・術後など幅広い場面で遭遇する。</p>
+          <p>臨床では「SpO₂が下がったらすぐ酸素」と考えがちだが、<strong class="em-v">どの程度の低酸素が、どの臓器に、どれだけ害を与えるのか</strong>、
+          また<strong class="em-o">酸素を足しすぎると何が起こるのか</strong>は、意外に整理されていない。</p>
+          <div class="card " style="margin-top:.3em;"><div class="ct" style="color:var(--ink)">臨床疑問</div><div class="tx big">低酸素血症は、細胞・臓器・予後にどのようなダメージを与えるのか。そして、酸素投与の「適正な範囲」はどこにあるのか。</div></div>
+        </div>
+        <div class="col" style="flex:.9;">
+          <div class="card " style="flex:1;display:flex;flex-direction:column;"><div class="figcap">図A｜本資料の文献検索の流れ</div><div class="fig"><svg viewBox="0 0 500 380" width="100%" height="100%" preserveAspectRatio="xMidYMid meet"><rect x="10" y="14" width="480" height="70" rx="8" fill="#F0EAD9" stroke="#33475E" stroke-width="2"/><rect x="10" y="14" width="10" height="70" rx="3" fill="#33475E"/><text x="38" y="43" font-size="21" font-weight="700" fill="#33475E" font-family="Noto Serif JP,serif">臨床疑問（日本語）</text><text x="38" y="68" font-size="16.5" fill="#211F19">低酸素血症は身体にどんなダメージを与えるか</text><path class="edge" pathLength="1" d="M250 84 L250 106" stroke="#57534a" stroke-width="2.5" marker-end="url(#ah)"/><rect x="10" y="106" width="480" height="70" rx="8" fill="#F0EAD9" stroke="#1E7A69" stroke-width="2"/><rect x="10" y="106" width="10" height="70" rx="3" fill="#1E7A69"/><text x="38" y="135" font-size="21" font-weight="700" fill="#1E7A69" font-family="Noto Serif JP,serif">英語クエリに変換</text><text x="38" y="160" font-size="16.5" fill="#211F19">hypoxemia, intermittent hypoxia × organ damage</text><path class="edge" pathLength="1" d="M250 176 L250 198" stroke="#57534a" stroke-width="2.5" marker-end="url(#ah)"/><rect x="10" y="198" width="480" height="70" rx="8" fill="#F0EAD9" stroke="#A9781F" stroke-width="2"/><rect x="10" y="198" width="10" height="70" rx="3" fill="#A9781F"/><text x="38" y="227" font-size="21" font-weight="700" fill="#A9781F" font-family="Noto Serif JP,serif">論文検索</text><text x="38" y="252" font-size="16.5" fill="#211F19">Consensus（medical mode）＋ PubMed</text><path class="edge" pathLength="1" d="M250 268 L250 290" stroke="#57534a" stroke-width="2.5" marker-end="url(#ah)"/><rect x="10" y="290" width="480" height="70" rx="8" fill="#F0EAD9" stroke="#B23A26" stroke-width="2"/><rect x="10" y="290" width="10" height="70" rx="3" fill="#B23A26"/><text x="38" y="319" font-size="21" font-weight="700" fill="#B23A26" font-family="Noto Serif JP,serif">抄録で数値を確認</text><text x="38" y="344" font-size="16.5" fill="#211F19">効果量・95%CI・n・研究デザインを抽出</text><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57534a"/></marker></defs></svg></div></div>
+        </div></div>
+      <div class="foot"><div class="wave-wrap"><svg viewBox="0 0 600 40" preserveAspectRatio="none" class="foot-wave"></svg></div><div class="slide-idx"></div></div>
     </section>
-
-    <section class="slide section">
-      <div class="num">01</div>
-      <h1>細胞・分子レベルで<br>何が起きるか</h1>
-      <div class="rule"></div>
+    <section class="slide ">
+      <div class="head"><span class="phase-num">②</span><span class="phase-tag">TWO FACES</span><h1 class="h1">低酸素には2つの顔がある：持続的か、間欠的か</h1></div>
+      <div class="body">
+        <div class="col" style="flex:1.05;">
+          <div class="card " style=""><div class="ct" style="color:#33475E">持続的（sustained）低酸素</div><ul class="points">
+            <li>HIFを介した<strong class="em-o">適応反応</strong>が主体（造血・血管新生・代謝の再編）</li>
+            <li>重度・遷延すると神経炎症・酸化ストレス・ミトコンドリア障害・細胞死へ<span class="cite">[Choi 2024]</span></li>
+            <li>低酸素は細胞・臓器損傷につながりうる<span class="cite">[Burtscher 2023]</span></li></ul></div>
+          <div class="card " style=""><div class="ct" style="color:#B23A26">間欠的（intermittent）低酸素</div><ul class="points">
+            <li>低酸素と再酸素化の反復 → <strong class="em">虚血再灌流様の損傷</strong><span class="cite">[Dewan 2015]</span></li>
+            <li>ROSのバーストが抗酸化防御を上回り、NF-κB介在の炎症カスケードを誘導<span class="cite">[Badran 2026]</span></li>
+            <li>知見の多くは<strong>睡眠時無呼吸（OSA）</strong>由来。急性の低酸素血症にそのまま当てはまるとは限らない</li></ul></div>
+        </div>
+        <div class="col" style="flex:.95;">
+          <div class="card " style="flex:1;display:flex;flex-direction:column;"><div class="figcap">図B｜SpO₂の推移パターンの違い（模式図）</div><div class="fig"><svg viewBox="0 0 540 380" width="100%" height="100%" preserveAspectRatio="xMidYMid meet"><text x="10" y="20" font-size="19" font-weight="700" fill="#33475E" font-family="Noto Serif JP,serif">持続的低酸素（sustained）</text><line x1="10" y1="32" x2="10" y2="150" stroke="#211F19"/><line x1="10" y1="150" x2="520" y2="150" stroke="#211F19"/><line x1="10" y1="95" x2="520" y2="95" stroke="#C9BE9F" stroke-dasharray="4 5"/><g transform="translate(0,54)"><path class="edge" pathLength="1" d="M10 40 L110 40 L130 108 L510 108" fill="none" stroke="#33475E" stroke-width="3.5" stroke-linejoin="round" transform="translate(0,-14)"/></g><text x="515" y="168" text-anchor="end" font-size="13" fill="#57534a" font-family="JetBrains Mono,monospace">時間 →</text><text x="16" y="46" font-size="13" fill="#57534a" font-family="JetBrains Mono,monospace">SpO₂</text><text x="10" y="220" font-size="19" font-weight="700" fill="#B23A26" font-family="Noto Serif JP,serif">間欠的低酸素＋再酸素化（intermittent）</text><line x1="10" y1="232" x2="10" y2="350" stroke="#211F19"/><line x1="10" y1="350" x2="520" y2="350" stroke="#211F19"/><line x1="10" y1="295" x2="520" y2="295" stroke="#C9BE9F" stroke-dasharray="4 5"/><g transform="translate(0,254)"><path class="edge" pathLength="1" d="M10 40 L90 40 L104 112 L130 112 L144 40 L168 40 L182 112 L208 112 L222 40 L246 40 L260 112 L286 112 L300 40 L324 40 L338 112 L364 112 L378 40 L402 40 L416 112 L442 112 L456 40 L480 40 L494 112 L520 112 L534 40 L558 40 L510 40" fill="none" stroke="#B23A26" stroke-width="3.5" stroke-linejoin="round" transform="translate(0,-14)"/></g><text x="515" y="368" text-anchor="end" font-size="13" fill="#57534a" font-family="JetBrains Mono,monospace">時間 →</text><text x="16" y="246" font-size="13" fill="#57534a" font-family="JetBrains Mono,monospace">SpO₂</text><text x="270" y="374" text-anchor="middle" font-size="13" fill="#57534a">※概念を示す模式図（実測値ではない）</text></svg></div></div>
+        </div></div>
+      <div class="foot"><div class="wave-wrap"><svg viewBox="0 0 600 40" preserveAspectRatio="none" class="foot-wave"></svg></div><div class="slide-idx"></div></div>
     </section>
-
-    <section class="slide two-col">
-      <h1 class="slide-title">持続的な低酸素 vs 間欠的低酸素</h1>
-      <div class="cols">
+    <section class="slide ">
+      <div class="head"><span class="phase-num">③</span><span class="phase-tag">MECHANISM</span><h1 class="h1">共通の入口は「ROS・HIF・炎症」：多臓器に同時に波及する</h1></div>
+      <div class="body">
+        <div class="col" style="flex:1;">
+          <div class="card " style="flex:1;display:flex;flex-direction:column;"><div class="figcap">図C｜間欠的低酸素から臓器障害に至る経路（実験モデル・総説に基づく模式図）</div><div class="fig"><svg viewBox="0 0 1000 410" width="100%" height="100%" preserveAspectRatio="xMidYMid meet"><defs><marker id="ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57534a"/></marker></defs><rect x="10" y="150" width="190" height="110" rx="10" fill="#1E7A69"/><text x="105" y="196" text-anchor="middle" font-size="22" font-weight="700" fill="#fff" font-family="Noto Serif JP,serif">低酸素</text><text x="105" y="224" text-anchor="middle" font-size="22" font-weight="700" fill="#fff" font-family="Noto Serif JP,serif">再酸素化</text><text x="105" y="248" text-anchor="middle" font-size="13" fill="#d8efe9">（間欠的低酸素）</text><path class="edge" pathLength="1" d="M200 205 L284 205" stroke="#57534a" stroke-width="3" fill="none" marker-end="url(#ap)"/><rect x="290" y="85" width="310" height="240" rx="10" fill="#F8F4E8" stroke="#A9781F" stroke-width="2.5"/><text x="445" y="122" text-anchor="middle" font-size="21" font-weight="700" fill="#A9781F" font-family="Noto Serif JP,serif">細胞内で起きること</text><circle cx="314" cy="162" r="5" fill="#B23A26"/><text x="328" y="169" font-size="18.5" fill="#211F19">ROS↑（抗酸化防御を超過）</text><circle cx="314" cy="204" r="5" fill="#B23A26"/><text x="328" y="211" font-size="18.5" fill="#211F19">HIF-1α↑ ／ HIF-2α↓</text><circle cx="314" cy="246" r="5" fill="#B23A26"/><text x="328" y="253" font-size="18.5" fill="#211F19">NF-κB炎症（TNF-α・IL-6）</text><circle cx="314" cy="288" r="5" fill="#B23A26"/><text x="328" y="295" font-size="18.5" fill="#211F19">ミトコンドリア機能の低下</text><rect x="672" y="14" width="320" height="64" rx="8" fill="#F0EAD9" stroke="#B23A26" stroke-width="2"/><rect x="672" y="14" width="9" height="64" rx="3" fill="#B23A26"/><text x="696" y="42" font-size="18" font-weight="700" fill="#211F19">交感神経↑・高血圧</text><text x="696" y="65" font-size="13.5" fill="#A9781F" font-family="JetBrains Mono,monospace">[Prabhakar 2020]</text><path class="edge" pathLength="1" d="M600 205 C 632 205, 636 46, 668 46" stroke="#57534a" stroke-width="2.4" fill="none" marker-end="url(#ap)"/><rect x="672" y="92" width="320" height="64" rx="8" fill="#F0EAD9" stroke="#A9781F" stroke-width="2"/><rect x="672" y="92" width="9" height="64" rx="3" fill="#A9781F"/><text x="696" y="120" font-size="18" font-weight="700" fill="#211F19">インスリン抵抗性・2型糖尿病</text><text x="696" y="143" font-size="13.5" fill="#A9781F" font-family="JetBrains Mono,monospace">[Prabhakar 2020; Badran 2026]</text><path class="edge" pathLength="1" d="M600 205 C 632 205, 636 124, 668 124" stroke="#57534a" stroke-width="2.4" fill="none" marker-end="url(#ap)"/><rect x="672" y="170" width="320" height="64" rx="8" fill="#F0EAD9" stroke="#B23A26" stroke-width="2"/><rect x="672" y="170" width="9" height="64" rx="3" fill="#B23A26"/><text x="696" y="198" font-size="18" font-weight="700" fill="#211F19">内皮機能障害・血管の炎症</text><text x="696" y="221" font-size="13.5" fill="#A9781F" font-family="JetBrains Mono,monospace">[Dewan 2015; Badran 2026]</text><path class="edge" pathLength="1" d="M600 205 C 632 205, 636 202, 668 202" stroke="#57534a" stroke-width="2.4" fill="none" marker-end="url(#ap)"/><rect x="672" y="248" width="320" height="64" rx="8" fill="#F0EAD9" stroke="#33475E" stroke-width="2"/><rect x="672" y="248" width="9" height="64" rx="3" fill="#33475E"/><text x="696" y="276" font-size="18" font-weight="700" fill="#211F19">神経細胞のアポトーシス・認知低下</text><text x="696" y="299" font-size="13.5" fill="#A9781F" font-family="JetBrains Mono,monospace">[El Amine 2024; Prabhakar 2020]</text><path class="edge" pathLength="1" d="M600 205 C 632 205, 636 280, 668 280" stroke="#57534a" stroke-width="2.4" fill="none" marker-end="url(#ap)"/><rect x="672" y="326" width="320" height="64" rx="8" fill="#F0EAD9" stroke="#1E7A69" stroke-width="2"/><rect x="672" y="326" width="9" height="64" rx="3" fill="#1E7A69"/><text x="696" y="354" font-size="18" font-weight="700" fill="#211F19">ミトコンドリア障害・細胞死</text><text x="696" y="377" font-size="13.5" fill="#A9781F" font-family="JetBrains Mono,monospace">[Burtscher 2023; Choi 2024]</text><path class="edge" pathLength="1" d="M600 205 C 632 205, 636 358, 668 358" stroke="#57534a" stroke-width="2.4" fill="none" marker-end="url(#ap)"/></svg></div></div>
+          <div class="note">間欠的低酸素は HIF-1α を増やし HIF-2α を減らす（実験モデル）。HIF-1依存のROS増加が化学反射を亢進、圧反射を抑制して交感神経を活性化し高血圧を招く。同じROS経路がインスリン抵抗性や海馬NMDA受容体シグナルの障害（認知低下）にも関与する<span class="cite">[Prabhakar 2020]</span>。</div>
+        </div></div>
+      <div class="foot"><div class="wave-wrap"><svg viewBox="0 0 600 40" preserveAspectRatio="none" class="foot-wave"></svg></div><div class="slide-idx"></div></div>
+    </section>
+    <section class="slide ">
+      <div class="head"><span class="phase-num">③</span><span class="phase-tag">BRAIN</span><h1 class="h1">脳：酸化ストレス・炎症・アポトーシスが重なる</h1></div>
+      <div class="body">
+        <div class="col" style="flex:1.1;">
+          <div class="card " style=""><div class="ct" style="color:#1E7A69">メタアナリシス（げっ歯類60研究）</div><div class="tx" style="margin-bottom:.7em;">間欠的低酸素は、他の交絡と独立して脳に<strong class="em">酸化ストレス・炎症・アポトーシス</strong>を誘導した<span class="cite">[El Amine 2024]</span>。</div><div class="figcap">酸化ストレス</div><div class="chips" style="margin-bottom:.6em;"><span class="chip up">MDA ↑</span><span class="chip up">NOX ↑</span><span class="chip dn">SOD ↓</span></div><div class="figcap">炎症</div><div class="chips" style="margin-bottom:.6em;"><span class="chip up">TNF-α ↑</span><span class="chip up">NF-κB ↑</span><span class="chip up">iNOS ↑</span><span class="chip up">HIF-1 ↑</span></div><div class="figcap">細胞死・保護因子</div><div class="chips"><span class="chip up">アポトーシス（TUNEL・cleaved caspase-3） ↑</span><span class="chip nc">BCL2 ―</span><span class="chip nc">BDNF ―</span></div><div class="note" style="margin-top:.7em;">SMDの具体値は抄録に記載なし。MDA・NOX・BDNFは吸入酸素濃度や低酸素の持続時間と関連した。</div></div>
+        </div>
+        <div class="col" style="flex:.95;">
+          <div class="card " style=""><div class="ct" style="color:#B23A26">マウス実験：認知機能への影響</div><ul class="points">
+            <li>間欠的低酸素群で学習・記憶が低下。<strong>持続低酸素群では差なし</strong>。抗酸化経路（KEAP1-NFE2L2）とミトコンドリア遺伝子が抑制された<span class="cite">[Miyo 2025]</span></li>
+            <li>96週の長期曝露で物体認識が低下（p=0.0070）、神経炎症マーカー↑。老化の影響が増悪し、<strong class="em">生物学的老化の加速</strong>を示唆<span class="cite">[Puech 2025]</span></li></ul></div>
+          <div class="card " style=""><div class="ct" style="color:#33475E">重度・遷延性の低酸素（脳）</div><div class="tx">HIF-1αが炎症性小体（インフラマソーム）形成・ミトコンドリア障害・細胞死を促進。脳卒中・外傷性脳損傷・アルツハイマー病の病態にも関与<span class="cite">[Choi 2024]</span>。</div></div>
+        </div></div>
+      <div class="foot"><div class="wave-wrap"><svg viewBox="0 0 600 40" preserveAspectRatio="none" class="foot-wave"></svg></div><div class="slide-idx"></div></div>
+    </section>
+    <section class="slide ">
+      <div class="head"><span class="phase-num">③</span><span class="phase-tag">CARDIO-METABOLIC</span><h1 class="h1">心血管・代謝・全身：低酸素は「臓器横断」のリスク</h1></div>
+      <div class="body">
+        <div class="col" style="gap:.9em;">
+          <div style="display:flex;gap:.9em;flex:1;min-height:0;">
+            <div style="flex:1;display:flex;"><div class="card " style="flex:1;display:flex;flex-direction:column;justify-content:center;"><div class="ct" style="color:#B23A26">交感神経・血圧</div><div class="tx" style="font-size:1.4em;">交感神経の活性化と血圧上昇、全身・血管の炎症、<strong>内皮機能障害</strong><span class="cite">[Dewan 2015]</span></div></div></div>
+            <div style="flex:1;display:flex;"><div class="card " style="flex:1;display:flex;flex-direction:column;justify-content:center;"><div class="ct" style="color:#A9781F">代謝</div><div class="tx" style="font-size:1.4em;"><strong>インスリン抵抗性</strong>・2型糖尿病。脂肪組織などで反応は不均一（炎症 vs 修復）<span class="cite">[Prabhakar 2020; Badran 2026]</span></div></div></div>
+          </div>
+          <div style="display:flex;gap:.9em;flex:1;min-height:0;">
+            <div style="flex:1;display:flex;"><div class="card " style="flex:1;display:flex;flex-direction:column;justify-content:center;"><div class="ct" style="color:#33475E">慢性疾患への波及</div><div class="tx" style="font-size:1.4em;">心血管・代謝・認知低下・がん進行など、<strong>多臓器の慢性疾患</strong>に関与<span class="cite">[Dewan 2015]</span></div></div></div>
+            <div style="flex:1;display:flex;"><div class="card " style="flex:1;display:flex;flex-direction:column;justify-content:center;"><div class="ct" style="color:#1E7A69">敗血症・重症病態</div><div class="tx" style="font-size:1.4em;">酸素が足りていても<strong>ミトコンドリア機能不全</strong>が多臓器不全の中心機序とされる（HIF-1αが関与）<span class="cite">[Regueira 2009]</span></div></div></div>
+          </div>
+          <div class="card " style="background:rgba(178,58,38,.05);border-color:var(--arterial-soft);flex:0 0 auto;"><div class="tx"><strong class="em">注意：</strong>OSAでは、CPAPで低酸素を是正しても効果が得られるのは<strong>一部の患者群のみ</strong>で、ばらつきが大きい<span class="cite">[Dewan 2015]</span>。障害の<strong>可逆性は未解明</strong><span class="cite">[Badran 2026]</span>。</div></div>
+        </div></div>
+      <div class="foot"><div class="wave-wrap"><svg viewBox="0 0 600 40" preserveAspectRatio="none" class="foot-wave"></svg></div><div class="slide-idx"></div></div>
+    </section>
+    <section class="slide ">
+      <div class="head"><span class="phase-num">④</span><span class="phase-tag">OUTCOME</span><h1 class="h1">低酸素血症は、死亡と強く関連する</h1></div>
+      <div class="body">
+        <div class="col" style="flex:1.05;">
+          <div class="card " style="flex:1;display:flex;flex-direction:column;"><div class="figcap">図D｜入院時の低酸素血症の有病率（低中所得国の医療機関）</div><div class="fig"><svg viewBox="0 0 560 320" width="100%" height="100%" preserveAspectRatio="xMidYMid meet"><line x1="20" y1="250" x2="540" y2="250" stroke="#211F19" stroke-width="1.4"/><rect x="80.0" y="40" width="100" height="210" rx="3" fill="#e7e0c8" stroke="#C9BE9F"/><rect class="bar" x="80.0" y="78.5" width="100" height="171.5" rx="3" fill="#B23A26"/><text x="130.0" y="70.5" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="27" fill="#B23A26">24.5%</text><text x="130.0" y="274" text-anchor="middle" font-size="19" font-weight="700" fill="#211F19">新生児</text><text x="130.0" y="294" text-anchor="middle" font-size="15" fill="#57534a" font-family="JetBrains Mono,monospace">0–28日</text><rect x="230.0" y="40" width="100" height="210" rx="3" fill="#e7e0c8" stroke="#C9BE9F"/><rect class="bar" x="230.0" y="165.3" width="100" height="84.7" rx="3" fill="#33475E"/><text x="280.0" y="157.3" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="27" fill="#33475E">12.1%</text><text x="280.0" y="274" text-anchor="middle" font-size="19" font-weight="700" fill="#211F19">小児</text><text x="280.0" y="294" text-anchor="middle" font-size="15" fill="#57534a" font-family="JetBrains Mono,monospace">1か月–17歳</text><rect x="380.0" y="40" width="100" height="210" rx="3" fill="#e7e0c8" stroke="#C9BE9F"/><rect class="bar" x="380.0" y="174.4" width="100" height="75.6" rx="3" fill="#1E7A69"/><text x="430.0" y="166.4" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="27" fill="#1E7A69">10.8%</text><text x="430.0" y="274" text-anchor="middle" font-size="19" font-weight="700" fill="#211F19">成人</text><text x="430.0" y="294" text-anchor="middle" font-size="15" fill="#57534a" font-family="JetBrains Mono,monospace">18歳以上</text></svg></div><div class="note">213研究・601,757人のシステマティックレビュー＋メタ解析。SpO₂&lt;90%が主な定義<span class="cite">[Graham 2025]</span></div></div>
+        </div>
+        <div class="col" style="flex:.95;">
+          <div class="card " style=""><div class="figcap">低酸素血症があると、死亡のオッズは</div><div class="stat"><span class="n">4.84</span><span class="u">倍</span></div><div class="note" style="margin-top:.4em;">95%CI 4.11–5.69。多様な疾患・全年齢で一貫<span class="cite">[Graham 2025]</span></div></div>
+          <div class="card " style=""><div class="ct" style="color:#33475E">SpO₂が1上がるごとに、死亡のハザードは低下</div><div class="tx">COVID-19肺炎140人（後ろ向きコホート）：HR <b>0.93</b>（95%CI 0.91–0.95, p&lt;.001）。入院中に36人（25.7%）が死亡。SpO₂ 90.5%がカットオフ（感度84.6%・特異度97.2%）<span class="cite">[Xie 2020]</span></div></div>
+        </div></div>
+      <div class="foot"><div class="wave-wrap"><svg viewBox="0 0 600 40" preserveAspectRatio="none" class="foot-wave"></svg></div><div class="slide-idx"></div></div>
+    </section>
+    <section class="slide ">
+      <div class="head"><span class="phase-num">④</span><span class="phase-tag">SEVERITY</span><h1 class="h1">重症度が上がるほど、ICU死亡率は跳ね上がる</h1></div>
+      <div class="body">
+        <div class="col" style="flex:1.05;">
+          <div class="card " style="flex:1;display:flex;flex-direction:column;"><div class="figcap">図E｜ICUの低酸素血症患者の死亡率（重症度別）</div><div class="fig"><svg viewBox="0 0 560 330" width="100%" height="100%" preserveAspectRatio="xMidYMid meet"><line x1="20" y1="262" x2="540" y2="262" stroke="#211F19" stroke-width="1.4"/><rect x="72.5" y="50" width="110" height="212" rx="3" fill="#e7e0c8" stroke="#C9BE9F"/><rect class="bar" x="72.5" y="187.8" width="110" height="74.2" rx="3" fill="#1E7A69"/><text x="127.5" y="179.8" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="27" fill="#1E7A69">21%</text><text x="127.5" y="286" text-anchor="middle" font-size="19" font-weight="700" fill="#211F19">軽症</text><text x="127.5" y="306" text-anchor="middle" font-size="15" fill="#57534a" font-family="JetBrains Mono,monospace">P/F 201–300</text><rect x="225.0" y="50" width="110" height="212" rx="3" fill="#e7e0c8" stroke="#C9BE9F"/><rect class="bar" x="225.0" y="170.1" width="110" height="91.9" rx="3" fill="#A9781F"/><text x="280.0" y="162.1" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="27" fill="#A9781F">26%</text><text x="280.0" y="286" text-anchor="middle" font-size="19" font-weight="700" fill="#211F19">中等症</text><text x="280.0" y="306" text-anchor="middle" font-size="15" fill="#57534a" font-family="JetBrains Mono,monospace">P/F 101–200</text><rect x="377.5" y="50" width="110" height="212" rx="3" fill="#e7e0c8" stroke="#C9BE9F"/><rect class="bar" x="377.5" y="85.3" width="110" height="176.7" rx="3" fill="#B23A26"/><text x="432.5" y="77.3" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="27" fill="#B23A26">50%</text><text x="432.5" y="286" text-anchor="middle" font-size="19" font-weight="700" fill="#211F19">重症</text><text x="432.5" y="306" text-anchor="middle" font-size="15" fill="#57534a" font-family="JetBrains Mono,monospace">P/F ≤100</text></svg></div><div class="note">117 ICU・1日点有病率研究。1,604人中859人（54%）が低酸素血症（P/F≤300）<span class="cite">[Grimaldi 2018]</span></div></div>
+        </div>
+        <div class="col" style="flex:.95;">
+          <div class="card " style=""><div class="ct" style="color:#B23A26">重症度は独立した死亡リスク</div><div class="tx">軽症に対する調整ハザード比</div>
+            <div style="display:flex;gap:1.6em;margin:.5em 0 .3em;">
+              <div><div class="figcap" style="margin:0;">中等症</div><div class="stat"><span class="n" style="font-size:2.6em;color:var(--gold);">1.38</span></div><div class="note">95%CI 1.00–1.90</div></div>
+              <div><div class="figcap" style="margin:0;">重症</div><div class="stat"><span class="n" style="font-size:2.6em;">2.65</span></div><div class="note">95%CI 1.69–4.15</div></div>
+            </div></div>
+          <div class="card " style=""><div class="ct" style="color:#33475E">治療の実態</div><div class="tx">低酸素血症患者の61%が侵襲的人工呼吸、21%がARDS基準を満たした。ICU死亡率は全体で27%<span class="cite">[Grimaldi 2018]</span></div></div>
+        </div></div>
+      <div class="foot"><div class="wave-wrap"><svg viewBox="0 0 600 40" preserveAspectRatio="none" class="foot-wave"></svg></div><div class="slide-idx"></div></div>
+    </section>
+    <section class="slide ">
+      <div class="head"><span class="phase-num">④</span><span class="phase-tag">REGISTRY</span><h1 class="h1">100万人超のレジストリでも、同じ勾配が見える</h1></div>
+      <div class="body">
+        <div class="col" style="flex:1.1;">
+          <div class="card " style="flex:1;display:flex;flex-direction:column;"><div class="figcap">図F｜急性低酸素性呼吸不全の院内死亡率（豪・NZのICUレジストリ）</div><div class="fig"><svg viewBox="0 0 600 330" width="100%" height="100%" preserveAspectRatio="xMidYMid meet"><line x1="20" y1="262" x2="580" y2="262" stroke="#211F19" stroke-width="1.4"/><rect x="58.0" y="50" width="100" height="212" rx="3" fill="#e7e0c8" stroke="#C9BE9F"/><rect class="bar" x="58.0" y="229.9" width="100" height="32.1" rx="3" fill="#8CA0B3"/><text x="108.0" y="221.9" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="27" fill="#8CA0B3">5.3%</text><text x="108.0" y="286" text-anchor="middle" font-size="19" font-weight="700" fill="#211F19">非該当</text><text x="108.0" y="306" text-anchor="middle" font-size="15" fill="#57534a" font-family="JetBrains Mono,monospace">P/F>300</text><rect x="186.0" y="50" width="100" height="212" rx="3" fill="#e7e0c8" stroke="#C9BE9F"/><rect class="bar" x="186.0" y="213.5" width="100" height="48.5" rx="3" fill="#1E7A69"/><text x="236.0" y="205.5" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="27" fill="#1E7A69">8%</text><text x="236.0" y="286" text-anchor="middle" font-size="19" font-weight="700" fill="#211F19">軽症</text><text x="236.0" y="306" text-anchor="middle" font-size="15" fill="#57534a" font-family="JetBrains Mono,monospace">200–300</text><rect x="314.0" y="50" width="100" height="212" rx="3" fill="#e7e0c8" stroke="#C9BE9F"/><rect class="bar" x="314.0" y="176.0" width="100" height="86.0" rx="3" fill="#A9781F"/><text x="364.0" y="168.0" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="27" fill="#A9781F">14.2%</text><text x="364.0" y="286" text-anchor="middle" font-size="19" font-weight="700" fill="#211F19">中等症</text><text x="364.0" y="306" text-anchor="middle" font-size="15" fill="#57534a" font-family="JetBrains Mono,monospace">100–200</text><rect x="442.0" y="50" width="100" height="212" rx="3" fill="#e7e0c8" stroke="#C9BE9F"/><rect class="bar" x="442.0" y="80.9" width="100" height="181.1" rx="3" fill="#B23A26"/><text x="492.0" y="72.9" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="27" fill="#B23A26">29.9%</text><text x="492.0" y="286" text-anchor="middle" font-size="19" font-weight="700" fill="#211F19">重症</text><text x="492.0" y="306" text-anchor="middle" font-size="15" fill="#57534a" font-family="JetBrains Mono,monospace"><100</text></svg></div><div class="note">2005–2022年、成人ICU 1,560,221人中826,106人（52.9%）が急性低酸素性呼吸不全（P/F≤300）<span class="cite">[Ling 2024]</span></div></div>
+        </div>
+        <div class="col" style="flex:.9;">
+          <div class="card " style=""><div class="ct" style="color:#B23A26">P/F比200付近が分かれ目</div><div class="tx">P/F比が下がるほど調整死亡率が上昇し、特に<strong class="em">200未満</strong>で上昇が大きい（非線形）<span class="cite">[Ling 2024]</span>。別コホート（662,612人）でも同様：死亡率 4.9% / 7.9% / 14% / 31%、転換点はP/F 200<span class="cite">[Ramanan 2026]</span>。</div></div>
+          <div class="card " style="background:rgba(178,58,38,.05);border-color:var(--arterial-soft);"><div class="tx"><strong class="em">解釈の注意：</strong>これは<strong>肺障害の重症度と転帰の関連</strong>を示す観察研究で、低酸素そのものの組織障害を直接示すものではない。肺炎・敗血症・ショック・心不全の重症度も反映する。</div></div>
+        </div></div>
+      <div class="foot"><div class="wave-wrap"><svg viewBox="0 0 600 40" preserveAspectRatio="none" class="foot-wave"></svg></div><div class="slide-idx"></div></div>
+    </section>
+    <section class="slide ">
+      <div class="head"><span class="phase-num">⑤</span><span class="phase-tag">PITFALL 1</span><h1 class="h1">「SpO₂が保たれている」ことは、安全の保証ではない</h1></div>
+      <div class="body">
+        <div class="col" style="flex:1.05;">
+          <div class="card " style=""><div class="ct" style="color:var(--ink)">潜在性低酸素（hidden hypoxemia）とは</div><div class="tx">パルスオキシメータのSpO₂は≥88%なのに、動脈血ガスのSaO₂が<strong class="em">&lt;88%</strong>である状態。87,971人中<b>4,859人（5.5%）</b>に認められた<span class="cite">[Wong 2021]</span>。</div></div>
+          <div class="card " style=""><ul class="points"><li>出現率は人種・民族で異なる：Black 6.8%、Hispanic 6.0%、Asian 4.8%、White 4.9%</li><li>24時間後の臓器障害スコアが高い：SOFA <b>7.2 vs 6.29</b></li><li>乳酸が高く、クリアランスも不良（3.15 vs 2.66 mg/dL）</li></ul></div>
+        </div>
+        <div class="col" style="flex:.85;">
+          <div class="card " style="flex:1;display:flex;flex-direction:column;"><div class="figcap">図G｜院内死亡率（Black患者）</div><div class="fig"><svg viewBox="0 0 500 330" width="100%" height="100%" preserveAspectRatio="xMidYMid meet"><line x1="20" y1="262" x2="480" y2="262" stroke="#211F19" stroke-width="1.4"/><rect x="76.7" y="46" width="150" height="216" rx="3" fill="#e7e0c8" stroke="#C9BE9F"/><rect class="bar" x="76.7" y="146.3" width="150" height="115.7" rx="3" fill="#33475E"/><text x="151.7" y="138.3" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="27" fill="#33475E">15.0%</text><text x="151.7" y="286" text-anchor="middle" font-size="19" font-weight="700" fill="#211F19">潜在性低酸素なし</text><text x="151.7" y="306" text-anchor="middle" font-size="15" fill="#57534a" font-family="JetBrains Mono,monospace">Black患者・院内死亡</text><rect x="273.3" y="46" width="150" height="216" rx="3" fill="#e7e0c8" stroke="#C9BE9F"/><rect class="bar" x="273.3" y="99.2" width="150" height="162.8" rx="3" fill="#B23A26"/><text x="348.3" y="91.2" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="27" fill="#B23A26">21.1%</text><text x="348.3" y="286" text-anchor="middle" font-size="19" font-weight="700" fill="#211F19">潜在性低酸素あり</text><text x="348.3" y="306" text-anchor="middle" font-size="15" fill="#57534a" font-family="JetBrains Mono,monospace">Black患者・院内死亡</text></svg></div><div class="note">21.1% vs 15.0%、p&lt;.001。多施設の後ろ向き横断研究（215病院・382 ICU）<span class="cite">[Wong 2021]</span></div></div>
+        </div></div>
+      <div class="foot"><div class="wave-wrap"><svg viewBox="0 0 600 40" preserveAspectRatio="none" class="foot-wave"></svg></div><div class="slide-idx"></div></div>
+    </section>
+    <section class="slide ">
+      <div class="head"><span class="phase-num">⑤</span><span class="phase-tag">PITFALL 2</span><h1 class="h1">酸素は「多ければ良い」ではない：RCTが示したこと</h1></div>
+      <div class="body">
+        <div class="col" style="flex:1.25;">
+          <div class="card " style="flex:1;display:flex;flex-direction:column;"><div class="figcap">図H｜酸素投与戦略を比較したRCT／メタ解析の効果推定（対数軸・95%CI）</div><div class="fig"><svg viewBox="0 0 720 464" width="100%" height="100%" preserveAspectRatio="xMidYMid meet"><line x1="40.0" y1="44" x2="40.0" y2="424" stroke="#C9BE9F" stroke-width="1" stroke-dasharray="3 4"/><text x="40.0" y="450" text-anchor="middle" font-size="17" font-family="JetBrains Mono,monospace" fill="#57534a">0.6</text><line x1="230.6" y1="44" x2="230.6" y2="424" stroke="#C9BE9F" stroke-width="1" stroke-dasharray="3 4"/><text x="230.6" y="450" text-anchor="middle" font-size="17" font-family="JetBrains Mono,monospace" fill="#57534a">0.8</text><line x1="378.5" y1="44" x2="378.5" y2="424" stroke="#C9BE9F" stroke-width="2.5" /><text x="378.5" y="450" text-anchor="middle" font-size="17" font-family="JetBrains Mono,monospace" fill="#57534a">1</text><line x1="526.4" y1="44" x2="526.4" y2="424" stroke="#C9BE9F" stroke-width="1" stroke-dasharray="3 4"/><text x="526.4" y="450" text-anchor="middle" font-size="17" font-family="JetBrains Mono,monospace" fill="#57534a">1.25</text><line x1="690.0" y1="44" x2="690.0" y2="424" stroke="#C9BE9F" stroke-width="1" stroke-dasharray="3 4"/><text x="690.0" y="450" text-anchor="middle" font-size="17" font-family="JetBrains Mono,monospace" fill="#57534a">1.6</text><text x="230.6" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#1E7A69">← 介入側が良い</text><text x="552.4" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#B23A26">害の方向 →</text><text x="40" y="88" font-size="22" font-weight="700" fill="#211F19">Chu 2018 (IOTA)</text><text x="690" y="88" text-anchor="end" font-size="20" font-family="JetBrains Mono,monospace" font-weight="700" fill="#B23A26">1.21（1.03–1.43）</text><text x="40" y="112" font-size="15.5" fill="#57534a">25RCT・院内死亡 RR｜liberal vs conservative</text><line class="edge" pathLength="1" x1="398.1" y1="148" x2="615.6" y2="148" stroke="#B23A26" stroke-width="4.5" stroke-linecap="round"/><rect x="495.9" y="139" width="18" height="18" fill="#B23A26" transform="rotate(45 504.9 148)"/><text x="40" y="206" font-size="22" font-weight="700" fill="#211F19">HOT-ICU 2021</text><text x="690" y="206" text-anchor="end" font-size="20" font-family="JetBrains Mono,monospace" font-weight="700" fill="#57534a">1.02（0.94–1.11）</text><text x="40" y="230" font-size="15.5" fill="#57534a">RCT n=2,928・90日死亡 aRR｜PaO₂ 60 vs 90</text><line class="edge" pathLength="1" x1="337.5" y1="266" x2="447.7" y2="266" stroke="#57534a" stroke-width="4.5" stroke-linecap="round"/><rect x="382.6" y="257" width="18" height="18" fill="#57534a" transform="rotate(45 391.6 266)"/><text x="40" y="324" font-size="22" font-weight="700" fill="#211F19">BOX 2022</text><text x="690" y="324" text-anchor="end" font-size="20" font-family="JetBrains Mono,monospace" font-weight="700" fill="#57534a">0.95（0.75–1.21）</text><text x="40" y="348" font-size="15.5" fill="#57534a">RCT n=789・死亡/重度障害 HR｜68–75 vs 98–105</text><line class="edge" pathLength="1" x1="187.9" y1="384" x2="504.9" y2="384" stroke="#57534a" stroke-width="4.5" stroke-linecap="round"/><rect x="335.5" y="375" width="18" height="18" fill="#57534a" transform="rotate(45 344.5 384)"/></svg></div><div class="note">アウトカム・対象・比較が異なるため、直接の統合や優劣比較はできない。</div></div>
+        </div>
+        <div class="col" style="flex:.8;">
+          <div class="card " style=""><div class="ct" style="color:#B23A26">liberal（高め）は死亡を増やす</div><div class="tx">基準SpO₂の中央値96%（範囲94–99）。<strong>院内 RR 1.21（1.03–1.43）</strong>、30日 RR 1.14（1.01–1.29）。「SpO₂ 94–96%を超えると不利になりうる」<span class="cite">[Chu 2018]</span></div></div>
+          <div class="card " style=""><div class="ct" style="color:#33475E">低め目標も、同程度の死亡</div><div class="tx">HOT-ICU：42.9% vs 42.4%（p=0.64）。BOX：32.0% vs 33.9%（p=0.69）。<strong>目標を「やや低め」にしても、利益も害も示されなかった</strong><span class="cite">[Schjørring 2021; Schmidt 2022]</span></div></div>
+        </div></div>
+      <div class="foot"><div class="wave-wrap"><svg viewBox="0 0 600 40" preserveAspectRatio="none" class="foot-wave"></svg></div><div class="slide-idx"></div></div>
+    </section>
+    <section class="slide ">
+      <div class="head"><span class="phase-num">⑤</span><span class="phase-tag">OXYGEN TARGET</span><h1 class="h1">適正域はある：低すぎも高すぎも不利</h1></div>
+      <div class="body">
+        <div class="col" style="flex:1.15;">
+          <div class="card " style="flex:1;display:flex;flex-direction:column;"><div class="figcap">図I｜SpO₂目標と短期死亡の関係（用量反応メタ解析に基づく模式図）</div><div class="fig"><svg viewBox="0 0 700 380" width="100%" height="100%" preserveAspectRatio="xMidYMid meet"><rect x="304.0" y="40" width="122.0" height="260" fill="#8FBFB2" opacity=".35"/><line x1="60" y1="300" x2="670" y2="300" stroke="#211F19" stroke-width="1.4"/><line x1="60" y1="40" x2="60" y2="300" stroke="#211F19" stroke-width="1.4"/><line x1="60.0" y1="300" x2="60.0" y2="306" stroke="#211F19"/><text x="60.0" y="326" text-anchor="middle" font-size="15" font-family="JetBrains Mono,monospace" fill="#57534a">90</text><line x1="182.0" y1="300" x2="182.0" y2="306" stroke="#211F19"/><text x="182.0" y="326" text-anchor="middle" font-size="15" font-family="JetBrains Mono,monospace" fill="#57534a">92</text><line x1="304.0" y1="300" x2="304.0" y2="306" stroke="#211F19"/><text x="304.0" y="326" text-anchor="middle" font-size="15" font-family="JetBrains Mono,monospace" fill="#57534a">94</text><line x1="426.0" y1="300" x2="426.0" y2="306" stroke="#211F19"/><text x="426.0" y="326" text-anchor="middle" font-size="15" font-family="JetBrains Mono,monospace" fill="#57534a">96</text><line x1="548.0" y1="300" x2="548.0" y2="306" stroke="#211F19"/><text x="548.0" y="326" text-anchor="middle" font-size="15" font-family="JetBrains Mono,monospace" fill="#57534a">98</text><line x1="670.0" y1="300" x2="670.0" y2="306" stroke="#211F19"/><text x="670.0" y="326" text-anchor="middle" font-size="15" font-family="JetBrains Mono,monospace" fill="#57534a">100</text><text x="365.0" y="352" text-anchor="middle" font-size="15" fill="#57534a">SpO₂目標（%）</text><text x="14" y="30" font-size="15" fill="#57534a">短期死亡リスク（相対・模式）</text><path class="edge" pathLength="1" d="M60.0,92.2 L75.2,104.9 L90.5,117.0 L105.8,128.6 L121.0,139.6 L136.2,150.1 L151.5,160.0 L166.8,169.4 L182.0,178.1 L197.2,186.4 L212.5,194.0 L227.8,201.1 L243.0,207.7 L258.2,213.7 L273.5,219.1 L288.8,224.0 L304.0,228.3 L319.2,232.0 L334.5,235.2 L349.8,237.9 L365.0,239.9 L380.2,241.4 L395.5,242.4 L410.8,242.8 L426.0,242.5 L441.2,241.2 L456.5,238.8 L471.8,235.5 L487.0,231.1 L502.2,225.8 L517.5,219.4 L532.8,212.0 L548.0,203.6 L563.2,194.1 L578.5,183.7 L593.8,172.3 L609.0,159.8 L624.2,146.3 L639.5,131.8 L654.8,116.3 L670.0,99.8" fill="none" stroke="#B23A26" stroke-width="4" stroke-linecap="round"/><circle cx="413.8" cy="242.8" r="8" fill="#1E7A69" stroke="#fff" stroke-width="2"/><text x="413.8" y="276.8" text-anchor="middle" font-size="16" font-weight="700" fill="#1E7A69">最低点 ≈95.8%</text><text x="310.1" y="60" font-size="14" fill="#1E7A69" font-weight="700">94–96%</text><text x="78.3" y="100" font-size="15" font-weight="700" fill="#33475E">低すぎる側</text><text x="560.2" y="100" font-size="15" font-weight="700" fill="#B23A26">高すぎる側</text></svg></div><div class="note">曲線の形状は模式的で縦軸は数値ではない。最低点（約95.8%）は用量反応解析の推定値。</div></div>
+        </div>
+        <div class="col" style="flex:.85;">
+          <div class="card " style=""><div class="ct" style="color:#1E7A69">17RCT・26,615人のネットワークメタ解析</div><div class="tx">SpO₂目標95–96%が、90–92%に比べて28–30日死亡を最も減らした（<b>−11/1000</b>、95%CrI −30〜6、優越確率90.6%、確実性は中）。ただし事前設定の最小重要差（−15/1000）には届かず、<strong>決定的ではない</strong><span class="cite">[Imai 2026]</span></div></div>
+          <div class="card " style=""><div class="ct" style="color:#33475E">臓器障害は？</div><div class="tx">SIRSのICU患者574人のRCT：PaO₂目標 低め正常（8–12kPa）vs 高め正常（14–18kPa）で、非呼吸器SOFAの主要評価項目に有意差なし（p=0.06）、院内死亡も 32% vs 31%（OR 1.04）。ただし<strong>検出力が不足</strong>していた可能性<span class="cite">[Gelissen 2021]</span></div></div>
+        </div></div>
+      <div class="foot"><div class="wave-wrap"><svg viewBox="0 0 600 40" preserveAspectRatio="none" class="foot-wave"></svg></div><div class="slide-idx"></div></div>
+    </section>
+    <section class="slide ">
+      <div class="head"><span class="phase-num">⑤</span><span class="phase-tag">POST-ARREST</span><h1 class="h1">心停止後：低酸素と高酸素の「両側」に危険がある</h1></div>
+      <div class="body">
+        <div class="col" style="flex:1.2;">
+          <div class="card " style="flex:1;display:flex;flex-direction:column;"><div class="figcap">図J｜心停止後（TTM2・BOX）のPaO₂の目安</div><div class="fig"><svg viewBox="0 0 760 430" width="100%" height="100%" preserveAspectRatio="xMidYMid meet"><text x="30" y="26" font-size="19" font-weight="700" fill="#211F19" font-family="Noto Serif JP,serif">死亡・転帰と関連したPaO₂の範囲（心停止後）</text><rect x="30.0" y="50" width="72.5" height="64" fill="#33475E" opacity=".9" rx="4"/><rect x="102.5" y="50" width="315.0" height="64" fill="#8FBFB2" opacity=".55"/><rect x="417.5" y="50" width="312.5" height="64" fill="#B23A26" opacity=".9" rx="4"/><text x="66.2" y="89" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">低酸素側</text><text x="260.0" y="89" text-anchor="middle" font-size="21" font-weight="700" fill="#1E7A69">69–195 mmHg</text><text x="573.8" y="89" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">高酸素側</text><line x1="80.0" y1="114" x2="80.0" y2="136" stroke="#33475E" stroke-width="3"/><text x="75.0" y="160" text-anchor="end" font-size="20" font-weight="700" font-family="JetBrains Mono,monospace" fill="#33475E">60</text><text x="75.0" y="182" text-anchor="end" font-size="15" fill="#57534a">低酸素血症</text><text x="75.0" y="201" text-anchor="end" font-size="15" fill="#57534a">の定義</text><line x1="102.5" y1="114" x2="102.5" y2="136" stroke="#33475E" stroke-width="3"/><text x="107.5" y="160" text-anchor="start" font-size="20" font-weight="700" font-family="JetBrains Mono,monospace" fill="#33475E">69</text><text x="107.5" y="182" text-anchor="start" font-size="15" fill="#57534a">死亡と関連する</text><text x="107.5" y="201" text-anchor="start" font-size="15" fill="#57534a">最適カットオフ</text><line x1="417.5" y1="114" x2="417.5" y2="136" stroke="#B23A26" stroke-width="3"/><text x="417.5" y="160" text-anchor="middle" font-size="20" font-weight="700" font-family="JetBrains Mono,monospace" fill="#B23A26">195</text><text x="417.5" y="182" text-anchor="middle" font-size="15" fill="#57534a">高酸素側の</text><text x="417.5" y="201" text-anchor="middle" font-size="15" fill="#57534a">最適カットオフ</text><line x1="542.5" y1="114" x2="542.5" y2="206" stroke="#B23A26" stroke-width="3"/><text x="542.5" y="230" text-anchor="middle" font-size="20" font-weight="700" font-family="JetBrains Mono,monospace" fill="#B23A26">245</text><text x="542.5" y="252" text-anchor="middle" font-size="15" fill="#57534a">入室0–4時間で</text><text x="542.5" y="271" text-anchor="middle" font-size="15" fill="#57534a">不良転帰と関連</text><line x1="680.0" y1="114" x2="680.0" y2="136" stroke="#B23A26" stroke-width="3"/><text x="675.0" y="160" text-anchor="end" font-size="20" font-weight="700" font-family="JetBrains Mono,monospace" fill="#B23A26">300</text><text x="675.0" y="182" text-anchor="end" font-size="15" fill="#57534a">重度高酸素血症</text><text x="675.0" y="201" text-anchor="end" font-size="15" fill="#57534a">の定義</text><line x1="30" y1="282" x2="730" y2="282" stroke="#C9BE9F" stroke-dasharray="4 5"/><text x="30" y="316" font-size="19" font-weight="700" fill="#211F19" font-family="Noto Serif JP,serif">BOX試験の目標（転帰に差なし）</text><rect x="100.0" y="330" width="17.5" height="28" fill="#A9781F" rx="3"/><text x="108.8" y="384" text-anchor="middle" font-size="17" font-family="JetBrains Mono,monospace" fill="#A9781F" font-weight="700">68–75</text><rect x="175.0" y="330" width="17.5" height="28" fill="#A9781F" rx="3"/><text x="183.8" y="384" text-anchor="middle" font-size="17" font-family="JetBrains Mono,monospace" fill="#A9781F" font-weight="700">98–105</text><text x="730" y="418" text-anchor="end" font-size="16" fill="#57534a">PaO₂（mmHg）</text></svg></div><div class="note">BOXの2群（68–75／98–105 mmHg）はほぼ69–195の範囲に収まり、転帰に差はなかった。</div></div>
+        </div>
+        <div class="col" style="flex:.85;">
+          <div class="card " style=""><div class="ct" style="color:#B23A26">TTM2事前計画サブ解析（n=1,418）</div><div class="tx">低酸素血症（24.9%）も高酸素血症（7.6%）も<strong>6か月死亡と独立に関連</strong>。神経学的転帰とは関連なし。高酸素は<strong>曝露時間（PaO₂-AUC）</strong>が死亡と関連（p=0.003）。ただしカットオフ別のRRは1.009（0.93–1.09）／1.006（0.95–1.06）と小さい<span class="cite">[Robba 2022]</span></div></div>
+          <div class="card " style=""><div class="ct" style="color:#33475E">入室直後の高酸素</div><div class="tx">0–4時間でPaO₂&gt;245 mmHgは、6か月の不良な機能転帰と関連（OR 1.63、95%CI 1.08–2.44）。以降の時間帯では関連なし<span class="cite">[Sanfilippo 2024]</span></div></div>
+        </div></div>
+      <div class="foot"><div class="wave-wrap"><svg viewBox="0 0 600 40" preserveAspectRatio="none" class="foot-wave"></svg></div><div class="slide-idx"></div></div>
+    </section>
+    <section class="slide ">
+      <div class="head"><span class="phase-num">⑥</span><span class="phase-tag">EVIDENCE MAP</span><h1 class="h1">主要な根拠の一覧：デザインと位置づけ</h1></div>
+      <div class="body">
+        <div class="col"><div class="card " style="flex:1;"><table class="ev"><tr><th style="width:15%;">文献</th><th style="width:25%;">デザイン・対象</th><th>主な数値結果</th><th style="width:15%;">位置づけ</th></tr>
+<tr><td><b>Graham 2025</b></td><td>SR＋MA／213研究・601,757人（LMIC）</td><td class="num">死亡OR 4.84（4.11–5.69）</td><td>関連の確認（観察）</td></tr>
+<tr><td><b>Grimaldi 2018</b></td><td>1日点有病率／117 ICU・1,604人</td><td class="num">ICU死亡 21/26/50%、重症 aHR 2.65（1.69–4.15）</td><td>重症度と予後（観察）</td></tr>
+<tr><td><b>Ling 2024</b></td><td>レジストリ／ICU 1,560,221人</td><td class="num">院内死亡 5.3→8→14.2→29.9%、P/F 200で転換</td><td>重症度と予後（観察）</td></tr>
+<tr><td><b>Wong 2021</b></td><td>後ろ向き横断／87,971人</td><td class="num">潜在性低酸素 5.5%、SOFA 7.2 vs 6.29</td><td>SpO₂の限界（観察）</td></tr>
+<tr><td><b>Chu 2018</b></td><td>SR＋MA／25RCT・16,037人</td><td class="num">liberalで院内死亡 RR 1.21（1.03–1.43）</td><td>高酸素の害（高確実性）</td></tr>
+<tr><td><b>Schjørring 2021</b></td><td>RCT（HOT-ICU）／2,928人</td><td class="num">90日死亡 42.9% vs 42.4%、aRR 1.02（0.94–1.11）</td><td>目標の差なし（RCT）</td></tr>
+<tr><td><b>Robba 2022</b></td><td>RCT事前計画サブ解析／1,418人</td><td class="num">低・高酸素とも6か月死亡と関連（PaO₂-AUC p=0.003）</td><td>心停止後に限る</td></tr>
+<tr><td><b>El Amine 2024</b></td><td>SR＋MA／げっ歯類60研究</td><td class="num">酸化ストレス・炎症・アポトーシス↑</td><td><span style="color:var(--arterial);font-weight:700;">動物</span>（機序）</td></tr></table><div class="note" style="margin-top:.6em;">バイアスリスクは本資料では抄録ベースのため未評価。SR＝システマティックレビュー、MA＝メタアナリシス、LMIC＝低中所得国。</div></div></div></div>
+      <div class="foot"><div class="wave-wrap"><svg viewBox="0 0 600 40" preserveAspectRatio="none" class="foot-wave"></svg></div><div class="slide-idx"></div></div>
+    </section>
+    <section class="slide ">
+      <div class="head"><span class="phase-num">⑥</span><span class="phase-tag">IMPLICATIONS</span><h1 class="h1">臨床への示唆：数字の読み方を整える</h1></div>
+      <div class="body">
         <div class="col">
-          <h2>持続的（sustained）低酸素</h2>
-          <ul>
-            <li>HIF経由の<b>適応反応</b>が主体（造血・血管新生・代謝再編）</li>
-            <li>ただし重度・遷延すると、神経炎症・酸化ストレス・ミトコンドリア障害・細胞死を招く［Choi 2024］</li>
-            <li>低酸素は「細胞・臓器損傷につながりうる」［Burtscher 2023］</li>
-          </ul>
+          <div class="card " style="flex:1;"><div class="ct" style="color:#1E7A69">文献が直接示していること</div><ul class="points big">
+            <li>低酸素血症は<strong class="em">死亡の独立した予測因子</strong>で、重症度が上がるほど悪化する<span class="cite">[Graham 2025; Grimaldi 2018; Ling 2024]</span></li>
+            <li><strong class="em">SpO₂だけでは見逃す</strong>低酸素がある（潜在性低酸素 5.5%）<span class="cite">[Wong 2021]</span></li>
+            <li>酸素は<strong class="em">高すぎても不利</strong>。SpO₂ 95–96%前後が最良との推定がある<span class="cite">[Chu 2018; Imai 2026]</span></li></ul></div>
         </div>
         <div class="col">
-          <h2>間欠的（intermittent）低酸素</h2>
-          <ul>
-            <li>低酸素と再酸素化の反復 → <b>虚血再灌流様の損傷</b>［Dewan 2015］</li>
-            <li>ROSの burst が抗酸化防御を上回り、NF-κB 介在の炎症を誘導［Badran 2026］</li>
-            <li>内皮機能障害・高血圧・インスリン抵抗性へ</li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer"><span>低酸素血症が身体に与えるダメージ</span><span class="page-num"></span></div>
+          <div class="card " style="flex:1;background:rgba(169,120,31,.06);border-color:var(--gold);"><div class="ct" style="color:#A9781F">臨床での解釈（本資料の見解・要検証）</div><ul class="points gold big">
+            <li>SpO₂が保たれていても、<strong>呼吸数・意識・循環・血液ガス</strong>と合わせて評価する</li>
+            <li>低酸素の<strong>深さ・持続時間・反復</strong>を時系列で捉える（最低値だけで判断しない）</li>
+            <li>酸素の<strong>投与しすぎ</strong>にも注意し、目標範囲を決めて調整する</li></ul>
+            <div class="note" style="margin-top:.5em;">運動・離床中のSpO₂の許容範囲は本レビューの検索範囲外。別途の検索が必要。</div></div>
+        </div></div>
+      <div class="foot"><div class="wave-wrap"><svg viewBox="0 0 600 40" preserveAspectRatio="none" class="foot-wave"></svg></div><div class="slide-idx"></div></div>
     </section>
-
-    <section class="slide bullets">
-      <h1 class="slide-title">鍵となる経路：HIF ― ROS ― ミトコンドリア</h1>
-      <ul class="bullets">
-        <li>間欠的低酸素は <b>HIF-1α を増加、HIF-2α を減少</b>させる（実験モデル）。</li>
-        <li>HIF-1 依存のROS増加 → 化学反射の亢進・圧反射の抑制 → <b>交感神経活性↑・高血圧</b>。</li>
-        <li>同じROS経路が <b>インスリン抵抗性・2型糖尿病</b>、海馬NMDA受容体シグナルの障害（認知低下）にも関与。</li>
-        <li>HIFとミトコンドリアは密接に連携して低酸素適応を担う。破綻すると細胞・臓器損傷へ。</li>
-      </ul>
-      <div class="footer"><span>低酸素血症が身体に与えるダメージ</span><span class="page-num"></span></div>
-    </section>
-
-    <section class="slide section">
-      <div class="num">02</div>
-      <h1>臓器別のダメージ</h1>
-      <div class="rule"></div>
-    </section>
-
-    <section class="slide two-col">
-      <h1 class="slide-title">脳：酸化ストレス・炎症・アポトーシス</h1>
-      <div class="cols">
+    <section class="slide ">
+      <div class="head"><span class="phase-num">⑥</span><span class="phase-tag">LIMITATIONS</span><h1 class="h1">本資料の限界と、未解決の問い</h1></div>
+      <div class="body">
         <div class="col">
-          <h2>メタアナリシス（げっ歯類）</h2>
-          <ul>
-            <li>60研究を統合。間欠的低酸素で <b>MDA・NOX↑、SOD↓</b></li>
-            <li>TNF-α・NF-κB・iNOS↑、HIF-1↑、<b>アポトーシス↑</b>（TUNEL・cleaved caspase-3）</li>
-            <li>BCL2・BDNFは有意変化なし</li>
-            <li>SMDの具体値は抄録に記載なし［El Amine 2024］</li>
-          </ul>
+          <div class="card " style="height:100%;"><div class="ct" style="color:var(--ink)">本資料の限界</div><ul class="points limit big">
+            <li>臓器障害の機序は<strong>動物実験と総説</strong>が中心。ヒトでの因果は未確立</li>
+            <li>間欠的低酸素の知見は主に<strong>OSA由来</strong>で、急性低酸素には直接当てはまらない</li>
+            <li>予後の根拠は<strong>観察研究</strong>が中心で、重症度の交絡を除けない</li>
+            <li>抄録ベースの要約で、<strong>バイアスリスクの評価は未実施</strong></li></ul></div>
         </div>
         <div class="col">
-          <h2>マウス実験</h2>
-          <ul>
-            <li>IH群で学習・記憶が低下。持続低酸素群では差なし［Miyo 2025］</li>
-            <li>96週のIHで物体認識が低下（p=0.0070）、神経炎症マーカー↑［Puech 2025］</li>
-            <li>老化の影響がIHで増悪 → <b>生物学的老化の加速</b>を示唆</li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer"><span>低酸素血症が身体に与えるダメージ</span><span class="page-num"></span></div>
+          <div class="card " style="height:100%;"><div class="ct" style="color:var(--ink)">現在のエビデンスで確定していないこと</div><ul class="points limit big">
+            <li>「SpO₂何%が何分で<strong>不可逆的な脳障害</strong>」という閾値</li>
+            <li>PaO₂ 60 mmHg未満に安全に耐えられる<strong>正確な時間</strong></li>
+            <li>低酸素そのものと、敗血症・低血圧・鎮静などの<strong>寄与の割合</strong></li>
+            <li>COPD・先天性心疾患・貧血・CO中毒など、<strong>病態ごとの一律適用</strong></li></ul></div>
+        </div></div>
+      <div class="foot"><div class="wave-wrap"><svg viewBox="0 0 600 40" preserveAspectRatio="none" class="foot-wave"></svg></div><div class="slide-idx"></div></div>
     </section>
-
-    <section class="slide bullets">
-      <h1 class="slide-title">心血管・代謝・全身への影響</h1>
-      <ul class="bullets">
-        <li><b>交感神経活性化</b>と血圧上昇、全身・血管の炎症、<b>内皮機能障害</b>［Dewan 2015］</li>
-        <li>多臓器の慢性疾患（心血管・代謝・認知低下・がん進行）に関与［Dewan 2015］</li>
-        <li>OSAでは、CPAPの効果は<b>一部の患者群でのみ</b>みられ、ばらつきが大きい［Dewan 2015］</li>
-        <li>臓器・細胞ごとに反応は不均一（炎症 vs 修復）。可逆性は未解明［Badran 2026］</li>
-        <li>敗血症では、酸素が足りていても<b>ミトコンドリア機能不全</b>が多臓器不全の中心機序とされる［Regueira 2009］</li>
-      </ul>
-      <div class="footer"><span>低酸素血症が身体に与えるダメージ</span><span class="page-num"></span></div>
+    <section class="slide ">
+      <div class="head"><span class="phase-num">結</span><span class="phase-tag">SUMMARY</span><h1 class="h1">まとめ</h1></div>
+      <div class="body">
+        <div class="col" style="gap:.8em;">
+          <div class="card " style="flex:1;"><div style="display:flex;gap:1em;align-items:flex-start;"><span style="font-family:'Noto Serif JP',serif;font-weight:900;font-size:2.6em;line-height:1;-webkit-text-stroke:.04em var(--arterial);color:transparent;">①</span><div class="tx" style="font-size:1.45em;line-height:1.7;">低酸素は<strong class="em">ROS・HIF・炎症・ミトコンドリア障害</strong>を介して、脳・心血管・代謝に障害を与える（機序は主に動物・総説）。</div></div></div>
+          <div class="card " style="flex:1;"><div style="display:flex;gap:1em;align-items:flex-start;"><span style="font-family:'Noto Serif JP',serif;font-weight:900;font-size:2.6em;line-height:1;-webkit-text-stroke:.04em var(--arterial);color:transparent;">②</span><div class="tx" style="font-size:1.45em;line-height:1.7;"><strong class="em-v">間欠的低酸素</strong>は再灌流様の損傷を起こし、持続的低酸素とは反応が異なる。</div></div></div>
+          <div class="card " style="flex:1;"><div style="display:flex;gap:1em;align-items:flex-start;"><span style="font-family:'Noto Serif JP',serif;font-weight:900;font-size:2.6em;line-height:1;-webkit-text-stroke:.04em var(--arterial);color:transparent;">③</span><div class="tx" style="font-size:1.45em;line-height:1.7;">低酸素血症は死亡と強く関連し（<strong class="em">OR 4.84</strong>）、重症度が高いほど予後が悪い。</div></div></div>
+          <div class="card " style="flex:1;"><div style="display:flex;gap:1em;align-items:flex-start;"><span style="font-family:'Noto Serif JP',serif;font-weight:900;font-size:2.6em;line-height:1;-webkit-text-stroke:.04em var(--arterial);color:transparent;">④</span><div class="tx" style="font-size:1.45em;line-height:1.7;">酸素は「<strong class="em-o">足りない</strong>」も「<strong class="em-o">多すぎる</strong>」も不利。SpO₂は過信せず、適正な範囲を保つ。</div></div></div>
+          <div class="note">診断・治療の最終判断は臨床家が行う。本資料は文献の抄録に基づく整理であり、個別の患者への適用は慎重に。</div>
+        </div></div>
+      <div class="foot"><div class="wave-wrap"><svg viewBox="0 0 600 40" preserveAspectRatio="none" class="foot-wave"></svg></div><div class="slide-idx"></div></div>
     </section>
-
-    <section class="slide section">
-      <div class="num">03</div>
-      <h1>臨床アウトカム：<br>どれだけ死亡と関連するか</h1>
-      <div class="rule"></div>
+    <section class="slide">
+      <div class="head"><span class="phase-num" style="-webkit-text-stroke-color:var(--o2);">結</span><span class="phase-tag">REFERENCES</span><h1 class="h1">参考文献</h1></div>
+      <div class="body" style="flex-direction:column;"><div class="card" style="flex:1;overflow:hidden;"><div class="refs" id="refs-list"></div></div></div>
+      <div class="foot"><div class="wave-wrap"><svg viewBox="0 0 600 40" preserveAspectRatio="none" class="foot-wave"></svg></div><div class="slide-idx"></div></div>
     </section>
-
-    <section class="slide two-col">
-      <h1 class="slide-title">低酸素血症と死亡の関連</h1>
-      <div class="cols">
-        <div class="col">
-          <h2>システマティックレビュー＋メタ解析</h2>
-          <ul>
-            <li>低中所得国、213研究・601,757人［Graham 2025］</li>
-            <li>入院時の有病率：新生児 24.5%、小児 12.1%、成人 10.8%</li>
-            <li>死亡の<b>オッズ4.84倍</b>（95%CI 4.11–5.69）</li>
-          </ul>
-        </div>
-        <div class="col">
-          <h2>コホート研究</h2>
-          <ul>
-            <li>COVID-19肺炎140人：SpO₂が1上がるごとに死亡HR 0.93（95%CI 0.91–0.95, p&lt;.001）［Xie 2020］</li>
-            <li>ICU 1,604人中859人（54%）が低酸素血症。ICU死亡率は重症度で上昇［Grimaldi 2018］</li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer"><span>低酸素血症が身体に与えるダメージ</span><span class="page-num"></span></div>
-    </section>
-
-    <section class="slide media">
-      <h1 class="slide-title">ICUでは低酸素血症の重症度とともに死亡率が上昇</h1>
-      <div class="media-area">
-        <svg viewBox="0 0 800 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ICU死亡率 軽症21% 中等症26% 重症50%">
-          <g font-family="Meiryo, 'Yu Gothic', sans-serif">
-            <line x1="90" y1="280" x2="740" y2="280" stroke="#2F3238" stroke-width="2"/>
-            <rect x="140" y="175.4" width="140" height="104.6" fill="#8FA37C"/>
-            <rect x="330" y="150" width="140" height="130" fill="#CBAB82"/>
-            <rect x="520" y="30" width="140" height="250" fill="#D96C6C"/>
-            <text x="210" y="165" fill="#F2F1EC" font-size="26" font-weight="700" text-anchor="middle">21%</text>
-            <text x="400" y="140" fill="#F2F1EC" font-size="26" font-weight="700" text-anchor="middle">26%</text>
-            <text x="590" y="20" fill="#F2F1EC" font-size="26" font-weight="700" text-anchor="middle">50%</text>
-            <text x="210" y="312" fill="#9AA0AC" font-size="20" text-anchor="middle">軽症（P/F 201–300）</text>
-            <text x="400" y="312" fill="#9AA0AC" font-size="20" text-anchor="middle">中等症（101–200）</text>
-            <text x="590" y="312" fill="#9AA0AC" font-size="20" text-anchor="middle">重症（≤100）</text>
-          </g>
-        </svg>
-      </div>
-      <div class="caption">調整HR（対 軽症）：中等症 1.38（1.00–1.90）、重症 2.65（1.69–4.15）［Grimaldi 2018］</div>
-      <div class="footer"><span>低酸素血症が身体に与えるダメージ</span><span class="page-num"></span></div>
-    </section>
-
-    <section class="slide two-col">
-      <h1 class="slide-title">「低すぎる」も「高すぎる」も問題：酸素の落とし穴</h1>
-      <div class="cols">
-        <div class="col">
-          <h2>見逃される低酸素（hidden hypoxemia）</h2>
-          <ul>
-            <li>SpO₂≥88%でもSaO₂&lt;88%：87,971人中4,859人（5.5%）［Wong 2021］</li>
-            <li>24時間後のSOFAが高い（7.2 vs 6.29）</li>
-            <li>黒人患者の院内死亡 21.1% vs 15.0%（p&lt;.001）</li>
-          </ul>
-        </div>
-        <div class="col">
-          <h2>過剰な酸素投与</h2>
-          <ul>
-            <li>25RCT・16,037人：liberal戦略で院内死亡 RR 1.21（1.03–1.43）［Chu 2018］</li>
-            <li>RCT 574人：PaO₂低め/高めで臓器障害に有意差なし（p=0.06）［Gelissen 2021］</li>
-            <li>NMA 17RCT：SpO₂ 95–96%が最良。MIDには届かず［Imai 2026］</li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer"><span>低酸素血症が身体に与えるダメージ</span><span class="page-num"></span></div>
-    </section>
-
-    <section class="slide two-col">
-      <h1 class="slide-title">酸素目標を直接比べたRCT：差は出なかった</h1>
-      <div class="cols">
-        <div class="col">
-          <h2>HOT-ICU（急性低酸素性呼吸不全, n=2,928）</h2>
-          <ul>
-            <li>PaO₂目標 60 vs 90 mmHg、90日死亡 <b>42.9% vs 42.4%</b></li>
-            <li>調整RR 1.02（95%CI 0.94–1.11, p=0.64）</li>
-            <li>ショック・心筋虚血・脳梗塞・腸管虚血の発生も同程度［Schjørring 2021］</li>
-          </ul>
-        </div>
-        <div class="col">
-          <h2>BOX（心停止後の昏睡, n=789）</h2>
-          <ul>
-            <li>PaO₂目標 68–75 vs 98–105 mmHg</li>
-            <li>90日の死亡・重度障害：32.0% vs 33.9%、HR 0.95（0.75–1.21, p=0.69）</li>
-            <li>1年死亡も差なし（34% vs 37%, p=0.46）［Schmidt 2022; Meyer 2023（抄録）］</li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer"><span>低酸素血症が身体に与えるダメージ</span><span class="page-num"></span></div>
-    </section>
-
-    <section class="slide bullets">
-      <h1 class="slide-title">心停止後：低すぎも高すぎも死亡と関連（TTM2）</h1>
-      <ul class="bullets">
-        <li>TTM2の<b>事前計画サブ解析</b>、1,418人。PaO₂&lt;60で低酸素血症、&gt;300で重度高酸素血症と定義［Robba 2022］。</li>
-        <li>低酸素血症（24.9%）も高酸素血症（7.6%）も<b>6か月死亡と独立に関連</b>。神経学的転帰とは関連なし。</li>
-        <li>最適カットオフは 69 mmHg と 195 mmHg。ただし RR は 1.009（0.93–1.09）／1.006（0.95–1.06）。</li>
-        <li>高酸素は<b>曝露時間（PaO₂-AUC）</b>が死亡と関連（p=0.003）。</li>
-        <li>別解析：ICU入室0–4時間でPaO₂&gt;245 mmHgは不良な機能転帰と関連（OR 1.63, 1.08–2.44）［Sanfilippo 2024］。</li>
-      </ul>
-      <div class="footer"><span>低酸素血症が身体に与えるダメージ</span><span class="page-num"></span></div>
-    </section>
-
-    <section class="slide bullets">
-      <h1 class="slide-title">肺障害の重症度と死亡（豪・NZ ICUレジストリ）</h1>
-      <ul class="bullets">
-        <li>2005–2022年、成人ICU 1,560,221人中 826,106人（52.9%）が急性低酸素性呼吸不全（P/F≤300）［Ling 2024］。</li>
-        <li>院内死亡率：非該当 5.3%、軽症 8%、中等症 14.2%、<b>重症 29.9%</b>。</li>
-        <li><b>P/F 200付近を境に</b>調整死亡率が上昇（非線形）。</li>
-        <li>これは<b>肺障害の重症度と転帰の関連</b>であり、低酸素そのものの組織障害を示すものではない。</li>
-        <li>別コホートでも同様（P/F 100未満で31%）［Ramanan 2026］。</li>
-      </ul>
-      <div class="footer"><span>低酸素血症が身体に与えるダメージ</span><span class="page-num"></span></div>
-    </section>
-
-    <section class="slide bullets">
-      <h1 class="slide-title">エビデンスの質と限界</h1>
-      <ul class="bullets">
-        <li><b>機序・臓器障害</b>はほぼ動物実験・総説。ヒトへの直接的な因果は未確立。</li>
-        <li><b>間欠的低酸素</b>の知見は主に睡眠時無呼吸（OSA）由来で、急性・持続性の低酸素血症には直接当てはまらない。</li>
-        <li><b>予後</b>は観察研究が中心。重症度の交絡（基礎疾患・年齢）を完全には除けない。</li>
-        <li><b>バイアスリスク</b>：本資料は抄録ベースで、RoB評価は未実施。</li>
-        <li><b>閾値</b>：「SpO₂何%が何分で不可逆的脳障害」という値は、今回の検索文献では示されていない。</li>
-        <li><b>プレプリント</b>は含めていない（査読済みのみ）。</li>
-      </ul>
-      <div class="footer"><span>低酸素血症が身体に与えるダメージ</span><span class="page-num"></span></div>
-    </section>
-
-    <section class="slide summary">
-      <h1 class="slide-title">まとめ</h1>
-      <div class="takeaways">
-        <div class="takeaway"><span class="n">01</span><span class="t">低酸素は酸化ストレス・炎症・ミトコンドリア障害を介して脳・心血管・代謝に障害を与える（機序は主に動物・総説）。</span></div>
-        <div class="takeaway"><span class="n">02</span><span class="t">間欠的低酸素は再灌流様の損傷で、持続性低酸素とは反応が異なる。</span></div>
-        <div class="takeaway"><span class="n">03</span><span class="t">低酸素血症は死亡と強く関連し（OR 4.84）、重症度が高いほど予後不良。</span></div>
-        <div class="takeaway"><span class="n">04</span><span class="t">酸素は「足りない」も「多すぎる」も不利。SpO₂は過信せず、適正範囲を保つ。</span></div>
-      </div>
-      <div class="footer"><span>臨床判断の最終決定は臨床家が行う</span><span class="page-num"></span></div>
-    </section>
-
-    <section class="slide two-col">
-      <h1 class="slide-title">参考文献（1/2）</h1>
-      <div class="cols">
-        <div class="col">
-          <ul>
-            <li>Dewan 2015, CHEST（総説）</li>
-            <li>Prabhakar 2020, J Clin Invest（総説）</li>
-            <li>Badran 2026, Eur Respir J（総説）</li>
-            <li>El Amine 2024, Eur Respir Rev（SR/MA）</li>
-            <li>Miyo 2025, Int J Mol Sci（マウス）</li>
-            <li>Puech 2025, Int J Mol Sci（マウス）</li>
-          </ul>
-        </div>
-        <div class="col">
-          <ul>
-            <li>Choi 2024, Int J Mol Sci（総説）</li>
-            <li>Burtscher 2023, Free Radic Biol Med（総説）</li>
-            <li>Regueira 2009, Med Intensiva（総説）</li>
-            <li>Graham 2025, Lancet Glob Health（SR/MA）</li>
-            <li>Xie 2020, Mayo Clin Proc（コホート）</li>
-            <li>Grimaldi 2018, Ann Intensive Care（点有病率）</li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer"><span>DOI・URLは別途の文献リストに記載</span><span class="page-num"></span></div>
-    </section>
-
-    <section class="slide two-col">
-      <h1 class="slide-title">参考文献（2/2）</h1>
-      <div class="cols">
-        <div class="col">
-          <ul>
-            <li>Wong 2021, JAMA Netw Open（横断研究）</li>
-            <li>Chu 2018, Lancet（SR/MA, IOTA）</li>
-            <li>Gelissen 2021, JAMA（RCT）</li>
-            <li>Imai 2026, Am J Respir Crit Care Med（NMA）</li>
-            <li>Schjørring 2021, N Engl J Med（RCT, HOT-ICU）</li>
-            <li>Schmidt 2022, N Engl J Med（RCT, BOX）</li>
-          </ul>
-        </div>
-        <div class="col">
-          <ul>
-            <li>Meyer 2023, Circulation（BOX 1年, 抄録）</li>
-            <li>Robba 2022, Crit Care（TTM2サブ解析）</li>
-            <li>Sanfilippo 2024, Resuscitation（TTM2）</li>
-            <li>Ling 2024, Intensive Care Med（レジストリ）</li>
-            <li>Ramanan 2026, Crit Care Sci（レジストリ）</li>
-            <li>検索：Consensus、PubMed</li>
-            <li>検索日：2026年12月5日</li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer"><span>DOI・URLは別途の文献リストに記載</span><span class="page-num"></span></div>
-    </section>
-
-    <section class="slide summary closing">
-      <h1>ご清聴ありがとうございました</h1>
-      <div class="subtitle">ご質問・ご意見をお願いします</div>
-    </section>
-
-    <div class="progress" id="progress"></div>
-  </div>
-</div>
-
+</div></div>
+<div class="hint" id="hint">← → で送る　/　F で全画面</div>
 <script>
-(function(){
-  const slides = Array.from(document.querySelectorAll('.slide'));
-  const viewport = document.getElementById('viewport');
-  const progress = document.getElementById('progress');
-  let current = slides.findIndex(s => s.classList.contains('active'));
-  if (current < 0) current = 0;
-
-  // ページ番号 (CSS counter用にdata属性でも保持)
-  slides.forEach((s, i) => {
-    let numEl = s.querySelector('.page-num');
-    if (numEl) numEl.textContent = (i + 1) + ' / ' + slides.length;
-  });
-
-  function show(i){
-    if (i < 0 || i >= slides.length) return;
-    slides[current].classList.remove('active');
-    current = i;
-    slides[current].classList.add('active');
-    progress.style.width = ((current + 1) / slides.length * 100) + '%';
-  }
-
-  document.addEventListener('keydown', (e) => {
-    if (['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)) { show(current + 1); e.preventDefault(); }
-    else if (['ArrowLeft','ArrowUp','PageUp'].includes(e.key)) { show(current - 1); e.preventDefault(); }
-    else if (e.key === 'Home') { show(0); e.preventDefault(); }
-    else if (e.key === 'End') { show(slides.length - 1); e.preventDefault(); }
-    else if (e.key.toLowerCase() === 'f') {
-      if (!document.fullscreenElement) viewport.requestFullscreen?.();
-      else document.exitFullscreen?.();
-    }
-  });
-
-  // クリックで次へ(左端3割クリックで戻る)
-  viewport.addEventListener('click', (e) => {
-    const rect = viewport.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    if (x < rect.width * 0.3) show(current - 1);
-    else show(current + 1);
-  });
-
-  progress.style.width = ((current + 1) / slides.length * 100) + '%';
-})();
+const REFS=[["Dewan NA, et al. Intermittent Hypoxemia and OSA: Implications for comorbidities. CHEST. 2015.", "https://consensus.app/papers/details/w:f07bb063-9eed-4339-b1e6-0d246b76d67f/?utm_source=claude_desktop"], ["Prabhakar NR, et al. Hypoxia-inducible factors and obstructive sleep apnea. J Clin Invest. 2020.", "https://consensus.app/papers/details/w:15d07d76-4ab2-4f34-92d1-2011c907c727/?utm_source=claude_desktop"], ["Badran M, et al. Mechanisms underlying end-organ injury in sleep apnoea. Eur Respir J. 2026.", "https://consensus.app/papers/details/w:bb62b7d3-26f5-4832-a8c2-b19ae897b948/?utm_source=claude_desktop"], ["El Amine B, et al. Cerebral oxidative stress, inflammation and apoptosis induced by intermittent hypoxia: SR and meta-analysis of rodent data. Eur Respir Rev. 2024.", "https://consensus.app/papers/details/w:43026d34-9cc4-4952-9c79-a6e42e3e949f/?utm_source=claude_desktop"], ["Miyo K, et al. Intermittent Hypoxia Induces Cognitive Dysfunction and Hippocampal Gene Expression Changes in a Mouse Model of OSA. Int J Mol Sci. 2025.", "https://consensus.app/papers/details/w:c19d1fe9-aebb-47cb-ab1a-3104ffc81464/?utm_source=claude_desktop"], ["Puech C, et al. Cognitive Function, Sleep, and Neuroinflammatory Markers in Mice Exposed to Very Long-Term Intermittent Hypoxia. Int J Mol Sci. 2025.", "https://consensus.app/papers/details/w:11f04ebe-d1ca-4232-9853-22775608f83d/?utm_source=claude_desktop"], ["Choi YK. Detrimental Roles of Hypoxia-Inducible Factor-1α in Severe Hypoxic Brain Diseases. Int J Mol Sci. 2024.", "https://consensus.app/papers/details/w:2bed927d-f5f6-4f74-842d-78b510291c12/?utm_source=claude_desktop"], ["Burtscher J, et al. Environmental and behavioral regulation of HIF-mitochondria crosstalk. Free Radic Biol Med. 2023.", "https://doi.org/10.1016/j.freeradbiomed.2023.06.015"], ["Regueira T, et al. Mitochondrial dysfunction during sepsis, impact and possible regulating role of HIF-1α. Med Intensiva. 2009.", "https://doi.org/10.1016/j.medin.2008.10.002"], ["Graham H, et al. The prevalence of hypoxaemia in paediatric and adult patients in health-care facilities in LMICs: SR and meta-analysis. Lancet Glob Health. 2025.", "https://consensus.app/papers/details/w:8dec6e68-a763-45c9-8c18-f49e6f7232e7/?utm_source=claude_desktop"], ["Xie J, et al. Association Between Hypoxemia and Mortality in Patients With COVID-19. Mayo Clin Proc. 2020.", "https://consensus.app/papers/details/w:d646c081-2154-4940-be18-082afe04a86b/?utm_source=claude_desktop"], ["Grimaldi D, et al. Hypoxemia in the ICU: prevalence, treatment, and outcome. Ann Intensive Care. 2018.", "https://consensus.app/papers/details/w:ace1908a-841a-42dc-a059-7310a99c0c79/?utm_source=claude_desktop"], ["Ling RR, et al. Epidemiology of acute hypoxaemic respiratory failure in Australian and New Zealand ICUs during 2005–2022. Intensive Care Med. 2024.", "https://consensus.app/papers/details/w:f0e0cd73-48ef-4105-bd1b-1d046072569e/?utm_source=claude_desktop"], ["Ramanan M, et al. Validation of PaO2:FiO2 for predicting hospital mortality in AHRF. Crit Care Sci. 2026.", "https://consensus.app/papers/details/w:b70f70c9-0f72-4561-87b1-2646e14e514c/?utm_source=claude_desktop"], ["Wong AI, et al. Discrepancies Between Pulse Oximetry and Arterial Oxygen Saturation by Race and Ethnicity. JAMA Netw Open. 2021.", "https://consensus.app/papers/details/w:b7ef244d-c303-4dd4-9d4b-73f25ecac562/?utm_source=claude_desktop"], ["Chu DK, et al. Mortality and morbidity in acutely ill adults treated with liberal versus conservative oxygen therapy (IOTA). Lancet. 2018.", "https://consensus.app/papers/details/w:10dae8ef-d068-488b-80c6-8c6255951f65/?utm_source=claude_desktop"], ["Schjørring OL, et al. Lower or Higher Oxygenation Targets for Acute Hypoxemic Respiratory Failure (HOT-ICU). N Engl J Med. 2021.", "https://doi.org/10.1056/NEJMoa2032510"], ["Gelissen HPMM, et al. Effect of Low-Normal vs High-Normal Oxygenation Targets on Organ Dysfunction in Critically Ill Patients. JAMA. 2021.", "https://consensus.app/papers/details/w:b3dde4bc-eb49-4aaf-b75b-e760da4dbf49/?utm_source=claude_desktop"], ["Imai R, et al. Comparison of oxygenation targets in critically ill adults: SR and network meta-analysis of RCTs. Am J Respir Crit Care Med. 2026.", "https://consensus.app/papers/details/w:6a3daed4-fded-488f-85b8-ec2a024766c7/?utm_source=claude_desktop"], ["Schmidt H, et al. Oxygen Targets in Comatose Survivors of Cardiac Arrest (BOX). N Engl J Med. 2022.", "https://consensus.app/papers/details/w:5400a0f6-1deb-43a3-be53-4f12b19111e9/?utm_source=claude_desktop"], ["Robba C, et al. Oxygen targets and 6-month outcome after OHCA: a pre-planned sub-analysis of the TTM2 trial. Crit Care. 2022.", "https://consensus.app/papers/details/w:a3fc25d1-275f-4b3a-b6d2-086765e5e4fd/?utm_source=claude_desktop"], ["Sanfilippo F, et al. Effects of very early hyperoxemia on neurologic outcome after OHCA: secondary analysis of TTM-2. Resuscitation. 2024.", "https://consensus.app/papers/details/w:0bc31565-3ee4-4876-a389-371391393db1/?utm_source=claude_desktop"]];
+document.getElementById('refs-list').innerHTML=REFS.map((r,i)=>`<span class="r">[${i+1}] <b>${r[0]}</b><br><a href="${r[1]}" target="_blank" rel="noopener">${r[1]}</a></span>`).join('');
+const slides=[...document.querySelectorAll('.slide')];
+const TOT=slides.length;
+slides.forEach((s,i)=>{
+  const idx=s.querySelector('.slide-idx'); if(idx) idx.innerHTML='<b>'+String(i).padStart(2,'0')+'</b> / '+String(TOT-1).padStart(2,'0');
+  s.querySelectorAll('.h1,.card,p.lead,ul.points li,.stat,table.ev').forEach((e,k)=>e.style.setProperty('--i',k));
+});
+/* フッターのECG波形 */
+function ecgPath(totalW,baseline){const beats=4,bw=totalW/beats;const pts=[[0,0],[.16,0],[.205,-3.2],[.25,0],[.315,0],[.345,1.6],[.375,-13.5],[.405,6.5],[.435,0],[.52,0],[.60,-4.2],[.685,0],[1,0]];let d='';for(let b=0;b<beats;b++){pts.forEach((p,i)=>{d+=(b===0&&i===0?'M':'L')+(b*bw+p[0]*bw).toFixed(1)+','+(baseline+p[1]).toFixed(1)+' ';});}return d;}
+document.querySelectorAll('.foot-wave').forEach(svg=>{
+  const d=ecgPath(600,20),ns='http://www.w3.org/2000/svg';
+  const mk=(w,op,cls)=>{const p=document.createElementNS(ns,'path');p.setAttribute('d',d);p.setAttribute('fill','none');p.setAttribute('stroke','#1E7A69');p.setAttribute('stroke-width',w);p.setAttribute('stroke-linejoin','round');p.setAttribute('stroke-linecap','round');p.setAttribute('pathLength','1');if(op)p.setAttribute('opacity',op);if(cls)p.setAttribute('class',cls);svg.appendChild(p);};
+  mk(1.5,.38);mk(2.4,0,'foot-comet');
+});
+let cur=0;
+function show(i){i=Math.max(0,Math.min(TOT-1,i));if(i===cur)return;slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');}
+slides[0].classList.add('active');
+window.addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();show(cur+1);}
+  else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();show(cur-1);}
+  else if(e.key==='Home')show(0);else if(e.key==='End')show(TOT-1);
+  else if(e.key==='f'||e.key==='F'){if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen();}
+});
+document.querySelector('.stage-wrap').addEventListener('click',e=>{if(e.target.closest('a'))return;if(e.clientX<window.innerWidth*0.35)show(cur-1);else show(cur+1);});
+setTimeout(()=>document.getElementById('hint').classList.add('hidden'),4500);
 </script>
-
-</body>
-</html>
+</body></html>
